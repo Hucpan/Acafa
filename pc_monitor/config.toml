@@ -1,0 +1,80 @@
+# Конфигурация для ТЕСТА НА СТОЛЕ: один узел (этаж 1) на шине 1.
+# Приёмник — Pico №2 по USB (или адаптер USB–RS485). COM-порт смотри в Диспетчере устройств.
+# Для всего здания используй config.building.toml.
+
+[polling]
+baudrate = 19200
+response_timeout_s = 0.3        # ожидание ответа узла, сек
+poll_interval_s = 1.0           # минимальный круг опроса шины, сек
+offline_after_failures = 3      # «нет связи» после 3 неответов подряд
+port_retry_max_s = 10.0
+
+[alarm]
+beep_frequency_hz = 1800
+beep_duration_ms = 400
+beep_pause_ms = 300
+
+[log]
+directory = "logs"
+
+[updates]
+# Публичный репозиторий GitHub с выпусками AltEx, вида "владелец/имя". Пусто — обновления выключены.
+github_repo = ""
+check_on_start = true           # проверять новую версию при запуске программы
+
+[simulation]
+sensor_mask = 3                 # в режиме --simulate у узлов подключены датчики 1 и 2
+
+[plan]
+image = "assets/floor_plan_neat.png"  # перерисованный план (tools/redraw_floor_plan.py); оригинал — floor_plan.webp
+
+# Названия датчиков (label) показываются в программе — пиши на иврите.
+# Положение датчиков на плане: доли ширины (x) и высоты (y) картинки, 0..1.
+# Номер = номер входа на Pico: 1 → GP21, 2 → GP22, 3 → GP20, 4 → GP19.
+# Какой физический датчик где стоит — поправь здесь после монтажа.
+[[plan.sensors]]
+number = 1
+x = 0.404
+y = 0.354
+label = "שירותי נשים"
+
+[[plan.sensors]]
+number = 2
+x = 0.411
+y = 0.553
+label = "שירותי גברים"
+
+[[plan.sensors]]
+number = 3
+x = 0.617
+y = 0.282
+label = "לובי מעליות מערב"
+
+[[plan.sensors]]
+number = 4
+x = 0.616
+y = 0.626
+label = "לובי מעליות מזרח"
+
+# zone — какие этажи относятся к шине; installed — где реально стоит узел (их опрашиваем).
+# Если installed не указан, опрашиваются все этажи зоны.
+[[buses]]
+id = 1
+name = "ערוץ 1"
+port = "COM9"  # Pico №2 (мост), найден 16.12.2026
+zone = ["1-23"]
+installed = [1]
+
+[[buses]]
+id = 2
+name = "ערוץ 2"
+port = "COM4"
+zone = ["24-46"]
+installed = []
+
+[[buses]]
+id = 3
+name = "ערוץ 3"
+port = "COM5"
+zone = ["47-70"]
+installed = []

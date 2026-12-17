@@ -1,0 +1,17 @@
+# секреты: пароль почты, токен Telegram (зашифрованы, но всё равно не в репозиторий)
+secrets.*
+*.key
+.env
+config.local.*
+
+# сборка и рабочие файлы
+.venv/
+build/
+dist/
+logs/
+__pycache__/
+*.bak
+ui_settings.json
+*.pyc
+.pytest_cache/
+.ruff_cache/

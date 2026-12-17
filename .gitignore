@@ -1,0 +1,24 @@
+# секреты (пароль почты, токен Telegram, ключи) — никогда не в репозиторий
+secrets.*
+*.key
+.env
+.env.*
+config.local.*
+
+# окружение, сборка, рабочие файлы
+.venv/
+build/
+dist/
+logs/
+__pycache__/
+*.pyc
+*.bak
+.pytest_cache/
+.ruff_cache/
+ui_settings.json
+build_log.txt
+
+# локальная память Claude и мусор Windows
+.remember/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,231 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Узел этажа: схема пайки</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#111;--mut:#555;--line:#e3e3e3;--mintink:#0c3b22;--mintbg:#b8f5d0}
+*{box-sizing:border-box;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0}
+.band{padding:28px 32px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 44px/1.05 'Space Grotesk',Inter,sans-serif;margin:0 0 12px}
+h2{font:700 26px/1.15 'Space Grotesk',Inter,sans-serif;margin:0 0 14px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{font-size:18px;color:var(--mut)}
+.note{background:var(--mintbg);color:var(--mintink);padding:14px 18px;border-radius:10px;margin-top:16px;max-width:900px}
+.scroll{border-radius:14px;overflow:hidden}
+.scroll svg{display:block;width:100%;height:auto}
+.hint{font-size:13px;color:var(--mut);margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td:first-child{font-weight:700;width:3em}
+tr{break-inside:avoid}
+.sw{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:8px;border:1px solid #0003}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid>div{break-inside:avoid}
+ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:8px}
+.svgt{font-family:Inter,system-ui,sans-serif}
+.pl{font-size:12px;fill:rgba(255,255,255,.55);dominant-baseline:central}
+.pl.on{fill:#fff;font-weight:700}
+.lab{font-size:15px;font-weight:700;fill:#fff}
+.sm{font-size:12px;fill:#fff;dominant-baseline:central}
+.ttl{font:700 20px 'Space Grotesk',Inter,sans-serif;fill:#fff}
+.chip{font-size:11px;fill:#ddd;text-anchor:middle;dominant-baseline:central}
+.tg{font-size:12px;font-weight:700;fill:#111;text-anchor:middle;dominant-baseline:central}
+@page{size:A4;margin:10mm}
+@media print{.band{padding:10px 0}.pb{break-before:page}html,body{height:auto}}
+</style></head><body>
+
+<section class="band"><div class="wrap">
+<h1>Узел этажа: схема пайки</h1>
+<p class="lead">Тест на столе: один этаж с двумя датчиками протечки и приёмник у компьютера. Номер в рамке на проводе совпадает с номером в таблице ниже.</p>
+<div class="note"><b>Изменение 16.12:</b> подтяжка датчика теперь <b>1 МОм</b> вместо 4,7 кОм, и на каждый канал добавлен конденсатор <b>100 нФ</b> от точки К на шину GND. Вода из-под крана между штырьками щупа — 73–160 кОм, с 4,7 кОм датчик её не видит. После пайки в прошивке этажа ставится <code>PULL_UP = False</code> (файл <code>config.py</code>).</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="scroll"><svg id="d" class="svgt" viewBox="0 0 1200 1110" role="img" aria-label="Монтажная схема узла этажа и приёмника"></svg></div>
+<p class="hint">Цвета проводов на схеме нужны, чтобы их различать. Паяй любыми проводами, но GND всегда чёрным, а плюс питания красным.</p>
+</div></section>
+
+<section class="band pb"><div class="wrap">
+<h2>Провода по номерам</h2>
+<table><thead><tr><th>№</th><th>Откуда</th><th>Куда</th><th>На схеме</th></tr></thead><tbody id="tb"></tbody></table>
+</div></section>
+
+<section class="band pb"><div class="wrap grid">
+<div>
+<h2>Что лежит на столе</h2>
+<ul>
+<li>Raspberry Pi Pico — 2 шт. (№1 — этаж, №2 — приёмник)</li>
+<li>Модуль MAX485 — 2 шт.</li>
+<li>Понижайка MP1584 — 1 шт. (отломить от полоски)</li>
+<li>DC-гнездо 5,5×2,1 мм с винтами и блок D-Link 12 В</li>
+<li>Макетка — 1 шт.</li>
+<li>Резисторы 1 МОм — 2 шт. (полоски коричневая, чёрная, зелёная, золотая)</li>
+<li>Конденсаторы 100 нФ — 2 шт. (керамические, на корпусе «104», полярности нет)</li>
+<li>Зелёные клеммы на 2 винта — 2 шт.</li>
+<li>Датчики протечки — 2 шт.</li>
+<li>Провода, кусок витой пары (подойдёт сетевой кабель), USB-кабель для Pico №2</li>
+</ul>
+</div>
+<div>
+<h2>Макетка изнутри</h2>
+<ol>
+<li>Вдоль верхнего края макетки — <b>шина 3,3 В</b>, вдоль нижнего — <b>шина GND</b>: голый провод, пропаянный по отверстиям.</li>
+<li>Резисторы 1 МОм ставь вертикально: верхняя нога к шине 3,3 В, нижняя нога — это «точка» канала (К1 или К2).</li>
+<li>Конденсатор 100 нФ: одна нога в точку канала, другая на шину GND. Ставь рядом с клеммой, ноги покороче — он гасит наводки на длинном проводе датчика.</li>
+<li>Под каждой точкой впаяй клемму. Левый винт клеммы соедини с точкой, правый — коротким проводом с шиной GND.</li>
+<li>Датчик прикручивается в клемму двумя проводами, полярность неважна.</li>
+<li>Точка К1 — провод на GP21, точка К2 — на GP22.</li>
+</ol>
+</div>
+<div>
+<h2>Порядок сборки</h2>
+<ol>
+<li><b>Понижайка.</b> Подключи к ней только блок 12 В (провода 1–2), мультиметр — на OUT+ и OUT−. Крути винтик, пока не станет 5,0 В. Pico в этот момент не подключён.</li>
+<li><b>Макетка.</b> Шины, резисторы, конденсаторы, клеммы. Мультиметром в режиме прозвонки проверь, что между шинами 3,3 В и GND <b>нет</b> замыкания.</li>
+<li><b>MAX485.</b> На обоих модулях соедини перемычкой пины DE и RE.</li>
+<li><b>Pico №1.</b> Припаяй к нему гребёнки, потом провода 3–13.</li>
+<li><b>Pico №2.</b> Провода 16–20, потом кабель 14–15 между модулями: A к A, B к B.</li>
+<li><b>Первое включение.</b> Pico №2 — по USB в компьютер. Pico №1 — включи блок 12 В. Потрогай пальцем понижайку и модули: ничего не должно греться.</li>
+<li><b>Прошивки.</b> На Pico №1 — программа «этаж» с <code>PULL_UP = False</code> в <code>config.py</code>, на Pico №2 — «приёмник», на компьютере — программа опроса.</li>
+<li><b>Проверка датчика.</b> Опусти щуп в воду из-под крана, без соли: через ~2 с программа должна показать тревогу. Вынь и вытри — через ~2 с датчик станет зелёным.</li>
+</ol>
+</div>
+<div>
+<h2>Важно</h2>
+<ul>
+<li><b>MAX485 питай от 3,3 В</b> (провода 13 и 20), а не от 5 В. Пины Pico не выдерживают 5 В.</li>
+<li><b>На понижайку не больше 28 В.</b> Блок на 12 В подходит.</li>
+<li><b>A к A, B к B.</b> Если перепутать, ничего не сгорит, но связи не будет.</li>
+<li><b>Резистор R7 120 Ом</b> на обоих модулях MAX485 для теста не трогай. В здании он останется только на крайних этажах.</li>
+<li><b>USB и понижайку на Pico №1</b> можно подключать одновременно: на плате стоит защитный диод.</li>
+<li>Все GND в схеме соединены между собой. Это нормально и обязательно.</li>
+<li><b><code>PULL_UP = False</code> только вместе с резистором 1 МОм.</b> Без резистора вход висит в воздухе — будут ложные тревоги.</li>
+</ul>
+</div>
+</div></section>
+
+<script>
+{
+const svg=document.getElementById('d');
+const pad=(x,y,u)=>`<circle cx="${x}" cy="${y}" r="6" fill="#e0b84f"${u?' stroke="#fff" stroke-width="2.5"':''}/>`;
+const screw=(x,y)=>`<circle cx="${x}" cy="${y}" r="9" fill="#dcdcdc" stroke="#7a7a7a"/><line x1="${x-5}" y1="${y}" x2="${x+5}" y2="${y}" stroke="#6a6a6a" stroke-width="2"/>`;
+const L=['GP0','GP1','GND','GP2','GP3','GP4','GP5','GND','GP6','GP7','GP8','GP9','GND','GP10','GP11','GP12','GP13','GND','GP14','GP15'];
+const R=['VBUS','VSYS','GND','3V3_EN','3V3','ADC_VREF','GP28','GND','GP27','GP26','RUN','GP22','GND','GP21','GP20','GP19','GP18','GND','GP17','GP16'];
+function pico(x,y,n,uL,uR,title){
+  const h=n===20?480:170;
+  let s=`<rect x="${x+75}" y="${y-15}" width="50" height="26" rx="3" fill="#c9ced3" stroke="#8d949b"/>`;
+  s+=`<rect x="${x}" y="${y}" width="200" height="${h}" rx="8" fill="#1d7a3c" stroke="#0f4d24"/>`;
+  s+=`<text x="${x+100}" y="${y+18}" class="chip">USB</text>`;
+  for(let i=0;i<n;i++){
+    const py=y+30+i*22,u1=uL.includes(i+1),num=40-i,u2=uR.includes(num);
+    s+=pad(x+12,py,u1)+`<text x="${x+24}" y="${py}" class="pl${u1?' on':''}">${i+1} ${L[i]}</text>`;
+    s+=pad(x+188,py,u2)+`<text x="${x+176}" y="${py}" class="pl${u2?' on':''}" text-anchor="end">${R[i]} ${num}</text>`;
+  }
+  s+=`<text x="${x+100}" y="${y+h+24}" class="lab" text-anchor="middle">${title}</text>`;
+  return s;
+}
+function max(x,y,title){
+  let s=`<rect x="${x-50}" y="${y+35}" width="45" height="56" rx="3" fill="#2fa35f" stroke="#1d6b3d"/>`;
+  s+=screw(x-28,y+52)+screw(x-28,y+74);
+  s+=`<text x="${x-28}" y="${y+24}" class="sm" text-anchor="middle">A / B</text>`;
+  s+=`<rect x="${x}" y="${y}" width="170" height="130" rx="6" fill="#1d5fb4" stroke="#0e3a73"/>`;
+  s+=`<rect x="${x+58}" y="${y+38}" width="54" height="50" rx="3" fill="#151515"/><text x="${x+85}" y="${y+63}" class="chip">MAX485</text>`;
+  ['GND','A','B','VCC'].forEach((t,i)=>{const py=y+30+i*22;s+=pad(x+12,py,true)+`<text x="${x+24}" y="${py}" class="pl on">${t}</text>`});
+  ['DI','DE','RE','RO'].forEach((t,i)=>{const py=y+30+i*22;s+=pad(x+158,py,true)+`<text x="${x+146}" y="${py}" class="pl on" text-anchor="end">${t}</text>`});
+  s+=`<text x="${x+85}" y="${y+112}" class="pl" text-anchor="middle">R7 = 120 Ом</text>`;
+  s+=`<text x="${x+85}" y="${y+154}" class="lab" text-anchor="middle">${title}</text>`;
+  return s;
+}
+function chan(c,k){
+  let s=`<line x1="${c}" y1="325" x2="${c}" y2="345" stroke="#d0d0d0" stroke-width="2"/>`;
+  s+=`<rect x="${c-7}" y="345" width="14" height="44" rx="6" fill="#e8d2a6" stroke="#a88b5a"/>`;
+  [['#7a4a1e',351],['#151515',359],['#2e9e3e',367],['#b8962e',379]].forEach(([f,yy])=>s+=`<rect x="${c-7}" y="${yy}" width="14" height="4" fill="${f}"/>`);
+  s+=`<line x1="${c}" y1="389" x2="${c}" y2="438" stroke="#d0d0d0" stroke-width="2"/>`;
+  s+=`<line x1="${c}" y1="412" x2="${c+62}" y2="412" stroke="#d0d0d0" stroke-width="2"/><line x1="${c+62}" y1="412" x2="${c+62}" y2="535" stroke="#d0d0d0" stroke-width="2"/>`;
+  s+=`<ellipse cx="${c+62}" cy="478" rx="11" ry="14" fill="#e3a23a" stroke="#9a6a1c"/><text x="${c+62}" y="479" class="chip" style="fill:#3a2a10;font-size:9px">104</text>`;
+  s+=`<text x="${c+77}" y="478" class="sm">100 нФ</text><circle cx="${c+62}" cy="535" r="4" fill="#151515" stroke="#fff"/>`;
+  s+=`<circle cx="${c}" cy="412" r="5" fill="#fff"/>`;
+  s+=`<text x="${c+12}" y="380" class="sm">1 МОм</text>`;
+  s+=`<rect x="${c-14}" y="425" width="58" height="40" rx="3" fill="#1f6fd1" stroke="#0e3f80"/>`+screw(c,445)+screw(c+30,445);
+  s+=`<text x="${c-20}" y="445" class="sm" text-anchor="end">К${k}</text>`;
+  s+=`<line x1="${c+30}" y1="465" x2="${c+30}" y2="535" stroke="#151515" stroke-width="3"/>`;
+  s+=`<path d="M${c+15} 465 L${c+15} 600" stroke="#2a7fc4" stroke-width="9" fill="none"/><path d="M${c+15} 465 L${c+15} 600" stroke="#f5f5f5" stroke-width="5" fill="none"/>`;
+  s+=`<rect x="${c}" y="600" width="30" height="40" rx="4" fill="#fafafa" stroke="#bbb"/><rect x="${c+7}" y="640" width="4" height="8" fill="#c0c0c0"/><rect x="${c+19}" y="640" width="4" height="8" fill="#c0c0c0"/>`;
+  s+=`<text x="${c+38}" y="622" class="sm">Датчик ${k}</text>`;
+  return s;
+}
+const W=[
+ {n:1,d:'M945 172 L855 165',c:'#e53935',cn:'красный',f:'DC-гнездо «+» (плюс блока 12 В)',t:'Понижайка IN+'},
+ {n:2,d:'M945 208 L855 215',c:'#151515',cn:'чёрный',f:'DC-гнездо «−» (минус блока)',t:'Понижайка IN−'},
+ {n:3,d:'M715 165 L660 165 L660 222 L608 222',c:'#ff8f00',cn:'оранжевый, 5 В',f:'Понижайка OUT+',t:'Pico №1 VSYS, пин 39'},
+ {n:4,d:'M715 215 L675 215 L675 244 L608 244',c:'#151515',cn:'чёрный',f:'Понижайка OUT−',t:'Pico №1 GND, пин 38',p:.12},
+ {n:5,d:'M608 288 L650 288 L650 325 L705 325',c:'#ff5fa2',cn:'розовый, 3,3 В',f:'Pico №1 3V3, пин 36',t:'Шина 3,3 В на макетке'},
+ {n:6,d:'M608 574 L670 574 L670 535 L705 535',c:'#151515',cn:'чёрный',f:'Pico №1 GND, пин 23',t:'Шина GND на макетке'},
+ {n:7,d:'M608 486 L695 486 L695 412 L770 412',c:'#c6ff00',cn:'салатовый',f:'Pico №1 GP21, пин 27',t:'Точка К1 (датчик 1)',p:.25},
+ {n:8,d:'M608 442 L680 442 L680 400 L860 400 L860 412 L890 412',c:'#00e5a0',cn:'зелёный',f:'Pico №1 GP22, пин 29',t:'Точка К2 (датчик 2)',p:.72},
+ {n:9,d:'M328 200 L432 200',c:'#ffd400',cn:'жёлтый',f:'Pico №1 GP0, пин 1',t:'MAX485 №1 DI'},
+ {n:10,d:'M328 266 C380 266 380 222 432 222',c:'#8ff0ff',cn:'голубой',f:'Pico №1 GP1, пин 2',t:'MAX485 №1 RO',p:.12},
+ {n:11,d:'M328 244 C380 244 380 266 432 266',c:'#b388ff',cn:'фиолетовый',f:'Pico №1 GP2, пин 4',t:'MAX485 №1 RE (RE и DE соединены перемычкой)',p:.88},
+ {n:12,d:'M182 200 L182 150 L395 150 L395 244 L432 244',c:'#151515',cn:'чёрный',f:'Pico №1 GND, пин 3',t:'MAX485 №1 GND',p:.35},
+ {n:13,d:'M182 266 L182 700 L1040 700 L1040 325 L1005 325',c:'#ff5fa2',cn:'розовый, 3,3 В',f:'Шина 3,3 В на макетке',t:'MAX485 №1 VCC',p:.45},
+ {n:16,d:'M328 860 L432 860',c:'#ffd400',cn:'жёлтый',f:'Pico №2 GP0, пин 1',t:'MAX485 №2 DI'},
+ {n:17,d:'M328 926 C380 926 380 882 432 882',c:'#8ff0ff',cn:'голубой',f:'Pico №2 GP1, пин 2',t:'MAX485 №2 RO',p:.12},
+ {n:18,d:'M328 904 C380 904 380 926 432 926',c:'#b388ff',cn:'фиолетовый',f:'Pico №2 GP2, пин 4',t:'MAX485 №2 RE (RE и DE соединены перемычкой)',p:.88},
+ {n:19,d:'M182 860 L182 812 L395 812 L395 904 L432 904',c:'#151515',cn:'чёрный',f:'Pico №2 GND, пин 3',t:'MAX485 №2 GND',p:.35},
+ {n:20,d:'M182 926 L182 1050 L650 1050 L650 948 L608 948',c:'#ff5fa2',cn:'розовый, 3,3 В',f:'Pico №2 3V3, пин 36',t:'MAX485 №2 VCC',p:.5},
+ {n:21,d:'M520 815 C520 775 720 775 790 945',c:'#cfd8dc',cn:'USB-кабель',f:'Pico №2, разъём USB',t:'Компьютер',w:7,p:.45}
+];
+const T=[...W.slice(0,13),
+ {n:14,c:'#ffb74d',cn:'жила A витой пары',f:'MAX485 №1, винт A',t:'MAX485 №2, винт A'},
+ {n:15,c:'#ffffff',cn:'жила B витой пары',f:'MAX485 №1, винт B',t:'MAX485 №2, винт B'},
+ ...W.slice(13)];
+
+let h=`<defs><pattern id="holes" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.1" fill="#d6b35a"/></pattern><pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0 L0 0 0 30" fill="none" stroke="rgba(255,255,255,.10)"/></pattern></defs>`;
+h+=`<rect width="1200" height="1110" fill="#2a7fc4"/><rect width="1200" height="1110" fill="url(#grid)"/>`;
+h+=`<rect x="10" y="10" width="1180" height="745" rx="16" fill="rgba(0,0,0,.06)" stroke="rgba(255,255,255,.45)" stroke-dasharray="8 6"/>`;
+h+=`<rect x="10" y="770" width="1180" height="325" rx="16" fill="rgba(0,0,0,.06)" stroke="rgba(255,255,255,.45)" stroke-dasharray="8 6"/>`;
+h+=`<text x="30" y="44" class="ttl">Этаж — узел №1</text><text x="130" y="800" class="ttl">1-й этаж — приёмник у компьютера</text>`;
+h+=pico(420,170,20,[1,2,3,4],[39,38,36,29,27,23],'Pico №1 — узел этажа');
+h+=max(170,170,'MAX485 №1');
+h+=`<rect x="700" y="150" width="170" height="80" rx="5" fill="#24563a" stroke="#123222"/>`;
+h+=`<rect x="770" y="170" width="40" height="40" rx="3" fill="#2b2b2b"/><text x="790" y="190" class="chip">4R7</text>`;
+h+=`<rect x="728" y="183" width="14" height="14" rx="2" fill="#1e64c8" stroke="#fff"/><circle cx="735" cy="190" r="3" fill="#ffd54f"/>`;
+h+=`<rect x="818" y="184" width="22" height="14" rx="2" fill="#111"/>`;
+[[715,165,'OUT+','start',728],[715,215,'OUT−','start',728],[855,165,'IN+','end',842],[855,215,'IN−','end',842]].forEach(([x,y,t,a,tx])=>h+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" fill="#e0b84f" stroke="#fff" stroke-width="2"/><text x="${tx}" y="${y}" class="pl on" text-anchor="${a}">${t}</text>`);
+h+=`<text x="800" y="254" class="lab" text-anchor="middle">Понижайка MP1584 → 5,0 В</text>`;
+h+=`<rect x="930" y="158" width="80" height="64" rx="5" fill="#222" stroke="#000"/>`+screw(945,172)+screw(945,208);
+h+=`<text x="962" y="172" class="sm">+</text><text x="962" y="208" class="sm">−</text><circle cx="992" cy="190" r="11" fill="#555" stroke="#888"/><circle cx="992" cy="190" r="3" fill="#ccc"/>`;
+h+=`<text x="970" y="244" class="lab" text-anchor="middle">DC-гнездо</text>`;
+h+=`<path d="M1040 190 L1003 190" stroke="#2b2b2b" stroke-width="9" fill="none"/>`;
+h+=`<rect x="1040" y="150" width="140" height="80" rx="10" fill="#1a1a1a" stroke="#000"/><text x="1110" y="182" class="lab" text-anchor="middle">D-Link 12 В</text><text x="1110" y="206" class="sm" text-anchor="middle">в розетку 220 В</text>`;
+h+=`<rect x="690" y="300" width="335" height="260" rx="6" fill="#3a8a4d" stroke="#1f5a2e"/><rect x="690" y="300" width="335" height="260" rx="6" fill="url(#holes)" opacity=".55"/>`;
+h+=`<line x1="705" y1="325" x2="1005" y2="325" stroke="#ff5fa2" stroke-width="5"/><text x="712" y="311" class="sm">шина 3,3 В</text>`;
+h+=`<line x1="705" y1="535" x2="1005" y2="535" stroke="#151515" stroke-width="5"/><text x="712" y="550" class="sm">шина GND</text>`;
+h+=chan(770,1)+chan(890,2);
+h+=`<text x="1020" y="580" class="lab" text-anchor="end">Макетка</text>`;
+h+=pico(420,830,6,[1,2,3,4],[36],'Pico №2 — приёмник');
+h+=`<text x="520" y="1075" class="sm" text-anchor="middle">у Pico №2 показаны только верхние пины</text>`;
+h+=max(170,830,'MAX485 №2');
+h+=`<rect x="800" y="830" width="180" height="115" rx="6" fill="#1f1f1f"/><rect x="810" y="840" width="160" height="95" rx="3" fill="#2d3e50"/><text x="890" y="876" class="sm" text-anchor="middle">Программа</text><text x="890" y="896" class="sm" text-anchor="middle">опроса этажей</text>`;
+h+=`<path d="M780 945 H1000 L985 967 H795 Z" fill="#8a8f96"/><text x="890" y="992" class="lab" text-anchor="middle">Компьютер</text>`;
+h+=`<path d="M95 236 L95 890" stroke="#2a7fc4" stroke-width="16" fill="none"/><path d="M95 236 L95 890" stroke="#3a3a3a" stroke-width="12" stroke-linecap="round" fill="none"/>`;
+[['M120 222 L95 232','#ffb74d'],['M120 244 L95 240','#ffffff'],['M120 882 L95 886','#ffb74d'],['M120 904 L95 894','#ffffff']].forEach(([d,c])=>h+=`<path d="${d}" stroke="${c}" stroke-width="4" fill="none"/>`);
+h+=`<text x="108" y="520" class="sm">Кабель</text><text x="108" y="540" class="sm">A–A, B–B</text>`;
+[[222,244],[882,904]].forEach(([a,b])=>h+=`<path d="M328 ${a} C348 ${a} 348 ${b} 328 ${b}" stroke="#b388ff" stroke-width="4" fill="none"/>`);
+W.forEach(w=>h+=`<path d="${w.d}" stroke="#2a7fc4" stroke-width="${(w.w||4)+5}" fill="none" stroke-linejoin="round"/>`);
+W.forEach((w,i)=>h+=`<path id="w${i}" d="${w.d}" stroke="${w.c}" stroke-width="${w.w||4}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`);
+h+=`<g id="tags"></g>`;
+svg.innerHTML=h;
+const tagG=svg.querySelector('#tags');
+let tg='';
+const tag=(x,y,t,c)=>{const w=10+t.length*8;return `<rect x="${x-w/2}" y="${y-10}" width="${w}" height="20" rx="5" fill="#fff" stroke="${c==='#ffffff'?'#888':c}" stroke-width="3"/><text x="${x}" y="${y+1}" class="tg">${t}</text>`};
+W.forEach((w,i)=>{const p=svg.querySelector('#w'+i),L2=p.getTotalLength(),pt=p.getPointAtLength(L2*(w.p??.5));tg+=tag(pt.x,pt.y,String(w.n),w.c==='#151515'?'#151515':w.c)});
+tg+=tag(95,600,'14·15','#ffb74d');
+tagG.innerHTML=tg;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+document.getElementById('tb').innerHTML=T.map(w=>`<tr><td>${w.n}</td><td>${esc(w.f)}</td><td>${esc(w.t)}</td><td><span class="sw" style="background:${w.c}"></span>${esc(w.cn)}</td></tr>`).join('');
+}
+</script>
+</body></html>

@@ -1,0 +1,23 @@
+[project]
+name = "leak-monitor"
+version = "0.1.0"
+description = "Мониторинг протечек в здании по RS-485 / Modbus RTU"
+requires-python = ">=3.11"
+dependencies = ["pyserial>=3.5", "pillow>=10"]
+
+[project.optional-dependencies]
+# тесты, линтер, сборка установщика, заливка прошивки на Pico
+dev = ["pytest>=8", "ruff>=0.6", "pyinstaller>=6", "mpremote>=1.29"]
+# перерисовка плана этажа (tools/redraw_floor_plan.py)
+tools = ["numpy", "scipy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
