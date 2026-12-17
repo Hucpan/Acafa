@@ -13,7 +13,7 @@ import tkinter as tk
 from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
-from . import app_paths, i18n, updater
+from . import app_paths, clipboard, i18n, updater
 from .config import AppConfig, BusConfig, ConfigError, load_config
 from .event_log import EventLog
 from .gui import LeakMonitorApp
@@ -163,6 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         root.destroy()
 
     root = tk.Tk()
+    clipboard.install(root)
     icon = app_paths.icon_path()
     if icon.exists():
         root.iconbitmap(default=str(icon))
