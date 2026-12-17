@@ -17,7 +17,7 @@ gh auth login
 gh repo clone Hucpan/Acafa
 cd Acafa\pc_monitor
 py -m venv .venv
-.venv\Scripts\python -m pip install -e .[dev]
+.venv\Scripts\python -m pip install -r requirements.txt pytest ruff pyinstaller mpremote
 ```
 
 Каждый раз:
