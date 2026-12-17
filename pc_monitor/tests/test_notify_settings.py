@@ -88,18 +88,41 @@ def test_compose_puts_alarms_first_and_limits_length():
     events = [event(EventKind.DRIED, text="התייבש")] + [
         event(EventKind.OFFLINE, floor, f"קומה {floor}: אין תקשורת") for floor in range(1, 31)
     ]
-    subject, body = notify.compose(events, "מגדל א")
+    subject, body = notify.compose(events, "מגדל א", active_alarms=30)
     assert subject.startswith(notify.ALARM_TITLE) and "מגדל א" in subject
     lines = body.splitlines()
-    assert "אין תקשורת" in lines[2]
-    assert "ועוד 6 אירועים" in lines[-1]
+    assert lines[1] == "🏢 מגדל א"
+    assert lines[4].startswith("📡 קומה 1: אין תקשורת עם הבקר")
+    assert any("ועוד 6 אירועים" in line for line in lines)
+    assert lines[-1] == "התראות פעילות במערכת: 30"
+
+
+def test_notifications_always_hebrew_even_with_russian_window():
+    from leak_monitor import i18n
+    from leak_monitor.i18n import msg
+
+    leak = Event(TS, EventKind.LEAK, 34, 2, msg("קומה {floor}, {sensor}: נזילת מים!", floor=34, sensor="X"))
+    i18n.set_language("ru")
+    try:
+        _, body = notify.compose([leak], "", rich=True)
+    finally:
+        i18n.set_language("he")
+    assert "💧 <b>קומה 34</b>, X: נזילת מים!" in body
+    assert "Этаж" not in body
+
+
+def test_rich_text_escapes_names():
+    _, body = notify.compose([event(EventKind.LEAK, 3, "קומה 3, <חדר>: נזילת מים!")], "A & B", rich=True)
+    assert "&lt;חדר&gt;" in body and "A &amp; B" in body and "<b>קומה 3</b>" in body
 
 
 def test_notifier_batches_events_into_one_message(monkeypatch):
     sent = []
     monkeypatch.setattr(notify, "BATCH_WINDOW_S", 0.2)
     monkeypatch.setattr(
-        notify, "send_telegram", lambda config, token, text: sent.append((token, text)) or notify.SendResult(True)
+        notify,
+        "send_telegram",
+        lambda config, token, text, rich=False: sent.append((token, text)) or notify.SendResult(True),
     )
     config = NotifyConfig(telegram=TelegramConfig(enabled=True, chat_ids=("1",)))
     notifier = notify.Notifier(config, lambda: {"telegram_token": "T"})

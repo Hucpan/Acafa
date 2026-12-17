@@ -169,6 +169,9 @@ class LeakMonitorApp:
         self.on_exit = on_exit
         self.config_path = config_path
         self.notifier = notifier
+        self.active_alarm_count = 0  # для строки «активных тревог» в уведомлениях
+        if notifier is not None:
+            notifier.active_alarms = lambda: self.active_alarm_count
         self.secrets = secrets
         self.on_restart = on_restart
         self.on_install_update = on_install_update
@@ -655,6 +658,7 @@ class LeakMonitorApp:
         )
 
         alarms = leak_sensors + len(offline)
+        self.active_alarm_count = alarms
         if alarms:
             bright = self.blink_on or not self.alarms.sound_required
             self.alarms_chip.set(

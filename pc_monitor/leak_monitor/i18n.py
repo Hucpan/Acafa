@@ -144,7 +144,7 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "קומה {floor}, {sensor}: חובר": ("Floor {floor}, {sensor}: connected", "Этаж {floor}, {sensor}: подключён"),
     "קומה {floor}: אין תקשורת ({count} פעמים ברצף: {reason})": (
         "Floor {floor}: no connection ({count} times in a row: {reason})",
-        "Этаж {floor}: нет связи ({count} раз подряд: {reason})",
+        "Этаж {floor}: нет связи (попыток подряд: {count}; {reason})",
     ),
     # ---------- связь ----------
     "פורט COM לא זמין": ("COM port unavailable", "COM-порт недоступен"),
@@ -505,6 +505,20 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
         "No chats found. The token belongs to the bot {bot} — send a message to that bot and try again.",
         "Чаты не найдены. Токен принадлежит боту {bot} — напишите именно этому боту и попробуйте снова.",
     ),
+    # ---------- уведомления в Telegram и на почту ----------
+    "קומה {floor}: אין תקשורת עם הבקר": (
+        "Floor {floor}: no connection to the controller",
+        "Этаж {floor}: нет связи с контроллером",
+    ),
+    "התראות פעילות במערכת: {count}": ("Active alarms in the system: {count}", "Активных тревог в системе: {count}"),
+    "יש לבדוק במקום ולאשר את האזעקה בעמדת הבקרה.": (
+        "Check on site and acknowledge the alarm at the control station.",
+        "Проверьте на месте и подтвердите тревогу на пульте.",
+    ),
+    "כך תיראה התראה אמיתית (דוגמה):": (
+        "This is how a real alarm will look (example):",
+        "Так будет выглядеть настоящая тревога (пример):",
+    ),
     # ---------- меню поля ввода ----------
     "הדבק": ("Paste", "Вставить"),
     "העתק": ("Copy", "Копировать"),
@@ -528,18 +542,23 @@ def is_rtl() -> bool:
     return _current in RTL_LANGUAGES
 
 
-def _plain(value: object) -> object:
-    return str(value) if isinstance(value, Msg) else value
+def _plain(value: object, code: str) -> object:
+    return value.render(code) if isinstance(value, Msg) else value
+
+
+def translate(code: str, template: str, **params: object) -> str:
+    """Перевод на заданный язык, не трогая язык окна (уведомления всегда на иврите)."""
+    text = template
+    if code in _COLUMN:
+        text = TRANSLATIONS.get(template, (template, template))[_COLUMN[code]]
+    if params:
+        text = text.format(**{key: _plain(value, code) for key, value in params.items()})
+    return text
 
 
 def t(template: str, **params: object) -> str:
     """Перевод шаблона на текущий язык и подстановка значений."""
-    text = template
-    if _current in _COLUMN:
-        text = TRANSLATIONS.get(template, (template, template))[_COLUMN[_current]]
-    if params:
-        text = text.format(**{key: _plain(value) for key, value in params.items()})
-    return text
+    return translate(_current, template, **params)
 
 
 def ui(text: object) -> str:
@@ -555,14 +574,15 @@ def tr(template: str, **params: object) -> str:
 CHANNEL_NAME = re.compile(r"^ערוץ (\d+)$")
 
 
-def label(text: str) -> str:
+def label(text: str, code: str | None = None) -> str:
     """Название из config.toml: заготовка переводится, своё название остаётся как есть."""
+    code = code or _current
     if not text:
         return text
     channel = CHANNEL_NAME.match(text)
     if channel and text not in TRANSLATIONS:
-        return t("ערוץ {bus}", bus=channel.group(1))
-    return t(text)
+        return translate(code, "ערוץ {bus}", bus=channel.group(1))
+    return translate(code, text)
 
 
 @dataclass(frozen=True)
@@ -573,9 +593,12 @@ class Msg:
     params: tuple[tuple[str, object], ...] = ()
 
     def __str__(self) -> str:
+        return self.render(_current)
+
+    def render(self, code: str) -> str:
         if not self.params:
-            return label(self.template)
-        return t(self.template, **dict(self.params))
+            return label(self.template, code)
+        return translate(code, self.template, **dict(self.params))
 
 
 def msg(template: str, **params: object) -> Msg:

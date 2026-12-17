@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import html
 import logging
 import threading
 import tkinter as tk
@@ -545,9 +546,20 @@ class SettingsWindow:
     def _test_telegram(self) -> None:
         telegram = self._telegram_form()
         token = self._secret(self.telegram_token, TELEGRAM_TOKEN)
+        site_name = self.site_name.get().strip()
 
         def work() -> str:
-            result = notify.send_telegram(telegram, token, t("AltExFlood — הודעת בדיקה ✅"))
+            # заголовок — на языке окна, пример тревоги — на иврите, как его увидит дежурный
+            text = "\n".join(
+                [
+                    html.escape(t("AltExFlood — הודעת בדיקה ✅")),
+                    "",
+                    html.escape(t("כך תיראה התראה אמיתית (דוגמה):")),
+                    "",
+                    notify.sample_alarm(site_name),
+                ]
+            )
+            result = notify.send_telegram(telegram, token, text, rich=True)
             return t("ההודעה נשלחה לטלגרם.") if result.ok else t("שליחה נכשלה: {error}", error=result.error)
 
         self._in_background(work, "AltExFlood — Telegram")

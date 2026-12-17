@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import html
 import json
 import logging
 import queue
@@ -19,10 +20,11 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from email.message import EmailMessage
 
 from .config import EmailConfig, NotifyConfig, TelegramConfig
-from .i18n import t
+from .i18n import Msg, msg, t, translate
 from .state import Event, EventKind
 
 logger = logging.getLogger(__name__)
@@ -57,19 +59,78 @@ def wanted(event: Event, config: NotifyConfig) -> bool:
     return False
 
 
-def compose(events: list[Event], site_name: str) -> tuple[str, str]:
-    """Тема и текст сообщения на языке программы. Тревоги — первыми."""
+NOTIFY_LANGUAGE = "he"  # дежурным уведомления всегда на иврите, на каком бы языке ни было окно программы
+ICONS = {
+    EventKind.LEAK: "💧",
+    EventKind.OFFLINE: "📡",
+    EventKind.DRIED: "✅",
+    EventKind.ONLINE: "✅",
+    EventKind.ACK: "👤",
+}
+
+
+def _event_text(event: Event, code: str, rich: bool) -> str:
+    """Строка события: значок, жирный этаж (в Telegram), текст и время."""
+    if event.kind is EventKind.OFFLINE and event.floor is not None:
+        # в журнале — число попыток и техническая причина; дежурному это не нужно
+        text = translate(code, "קומה {floor}: אין תקשורת עם הבקר", floor=event.floor)
+    elif isinstance(event.content, Msg):
+        text = event.content.render(code)
+    else:
+        text = str(event.content)
+    floor = translate(code, "קומה {floor}", floor=event.floor) if event.floor is not None else ""
+    if rich:
+        text = html.escape(text)
+        if floor and text.startswith(floor):
+            text = f"<b>{floor}</b>{text[len(floor) :]}"
+    icon = ICONS.get(event.kind, "•")
+    return f"{icon} {text}  ({event.timestamp:%H:%M:%S})"
+
+
+def compose(
+    events: list[Event],
+    site_name: str,
+    *,
+    active_alarms: int | None = None,
+    rich: bool = False,
+    code: str = NOTIFY_LANGUAGE,
+) -> tuple[str, str]:
+    """Тема и текст сообщения. rich — разметка HTML для Telegram (жирный этаж), иначе обычный текст для почты.
+    Тревоги — первыми."""
     ordered = sorted(events, key=lambda event: (not event.is_alarm, event.timestamp))
     alarms = any(event.is_alarm for event in ordered)
-    title = t(ALARM_TITLE if alarms else INFO_TITLE)
+    title = translate(code, ALARM_TITLE if alarms else INFO_TITLE)
     subject = f"{title} — {site_name}" if site_name else title
-    lines = [subject, ""]
-    for event in ordered[:MAX_EVENTS_IN_MESSAGE]:
-        lines.append(f"{event.timestamp:%d/%m %H:%M:%S}  {event.message}")
+
+    def escape(text: str) -> str:
+        return html.escape(text) if rich else text
+
+    lines = [f"<b>{escape(title)}</b>" if rich else title]
+    if site_name:
+        lines.append(f"🏢 {escape(site_name)}")
+    if ordered:
+        lines.append(f"🕒 {ordered[0].timestamp:%d/%m/%Y}")
+    lines.append("")
+    lines.extend(_event_text(event, code, rich) for event in ordered[:MAX_EVENTS_IN_MESSAGE])
     hidden = len(ordered) - MAX_EVENTS_IN_MESSAGE
     if hidden > 0:
-        lines.append(t("ועוד {hidden} אירועים — ראו ביומן התוכנה", hidden=hidden))
+        lines.append(escape(translate(code, "ועוד {hidden} אירועים — ראו ביומן התוכנה", hidden=hidden)))
+    if alarms:
+        lines += ["", "⚠️ " + escape(translate(code, "יש לבדוק במקום ולאשר את האזעקה בעמדת הבקרה."))]
+    if active_alarms:
+        lines.append(escape(translate(code, "התראות פעילות במערכת: {count}", count=active_alarms)))
     return subject, "\n".join(lines)
+
+
+def sample_alarm(site_name: str) -> str:
+    """Пример настоящей тревоги для тестового сообщения — в том виде, как его получит дежурный."""
+    now = datetime.now().replace(microsecond=0)
+    sensor = msg("חיישן {number} ({label})", number=2, label=msg("לובי מעליות מזרח"))
+    events = [
+        Event(now, EventKind.LEAK, 34, 2, msg("קומה {floor}, {sensor}: נזילת מים!", floor=34, sensor=sensor)),
+        Event(now, EventKind.OFFLINE, 57, None, msg("קומה {floor}: אין תקשורת עם הבקר", floor=57)),
+    ]
+    return compose(events, site_name, active_alarms=2, rich=True)[1]
 
 
 def send_email(config: EmailConfig, password: str, subject: str, body: str) -> SendResult:
@@ -117,13 +178,16 @@ def _telegram_error(error: Exception) -> str:
     return type(error).__name__
 
 
-def send_telegram(config: TelegramConfig, token: str, text: str) -> SendResult:
+def send_telegram(config: TelegramConfig, token: str, text: str, *, rich: bool = False) -> SendResult:
     if not (token and config.chat_ids):
         return SendResult(False, t("לא הוגדרו טוקן של הבוט או Chat ID"))
     errors = []
     for chat_id in config.chat_ids:
         try:
-            _telegram_call(token, "sendMessage", {"chat_id": chat_id, "text": text[:TELEGRAM_MAX_CHARS]})
+            payload: dict[str, object] = {"chat_id": chat_id, "text": text[:TELEGRAM_MAX_CHARS]}
+            if rich:
+                payload["parse_mode"] = "HTML"
+            _telegram_call(token, "sendMessage", payload)
         except (urllib.error.URLError, OSError, ValueError) as error:
             errors.append(f"{chat_id}: {_telegram_error(error)}")
     return SendResult(not errors, "; ".join(errors))
@@ -159,6 +223,8 @@ class Notifier:
     def __init__(self, config: NotifyConfig, secrets: Callable[[], dict[str, str]]) -> None:
         self.config = config
         self._secrets = secrets
+        # сколько тревог активно сейчас — даёт главное окно; читается в момент отправки
+        self.active_alarms: Callable[[], int] = lambda: 0
         self._queue: queue.Queue[Event | None] = queue.Queue()
         self._thread = threading.Thread(target=self._loop, name="notifier", daemon=True)
         self._thread.start()
@@ -196,7 +262,9 @@ class Notifier:
             self._deliver(batch)
 
     def _deliver(self, batch: list[Event]) -> None:
-        subject, body = compose(batch, self.config.site_name)
+        active = self.active_alarms()
+        subject, body = compose(batch, self.config.site_name, active_alarms=active)
+        _, rich_body = compose(batch, self.config.site_name, active_alarms=active, rich=True)
         channels: list[tuple[str, Callable[[], SendResult]]] = []
         secrets = self._secrets()
         if self.config.email.enabled:
@@ -204,7 +272,7 @@ class Notifier:
             channels.append(("email", lambda: send_email(self.config.email, password, subject, body)))
         if self.config.telegram.enabled:
             token = secrets.get("telegram_token", "")
-            channels.append(("telegram", lambda: send_telegram(self.config.telegram, token, body)))
+            channels.append(("telegram", lambda: send_telegram(self.config.telegram, token, rich_body, rich=True)))
         for name, send in channels:  # каналы независимы: сбой почты не задерживает Telegram
             threading.Thread(
                 target=self._with_retries, args=(name, send, len(batch)), name=f"notify-{name}", daemon=True
