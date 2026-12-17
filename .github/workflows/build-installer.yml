@@ -1,0 +1,78 @@
+# Сборка установщика AltEx на GitHub (Windows).
+#   * любой push / pull request — тесты + установщик во вкладке Actions (артефакт, хранится 30 дней);
+#   * тег vX.Y.Z — то же + выпуск в Releases: AltEx-Setup-X.Y.Z.exe и .sha256.
+#     Установленные программы с github_repo = "Hucpan/Acafa" увидят обновление.
+#     Тег должен совпадать с APP_VERSION в pc_monitor/leak_monitor/app_paths.py.
+name: Установщик AltEx
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: pc_monitor
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Окружение Python
+        run: |
+          python -m venv .venv
+          .venv\Scripts\python -m pip install --upgrade pip
+          .venv\Scripts\python -m pip install -r requirements.txt pytest ruff pyinstaller
+
+      - name: Inno Setup 6
+        run: |
+          $found = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ }
+          if (-not $found) { choco install innosetup -y --no-progress }
+
+      - name: Версия
+        id: version
+        run: |
+          $v = (.venv\Scripts\python -c "from leak_monitor.app_paths import APP_VERSION; print(APP_VERSION)").Trim()
+          "version=$v" >> $env:GITHUB_OUTPUT
+          if ("${{ github.ref_type }}" -eq "tag" -and "${{ github.ref_name }}" -ne "v$v") {
+            throw "Тег ${{ github.ref_name }} не совпадает с APP_VERSION = $v"
+          }
+
+      - name: Сборка (ruff, pytest, PyInstaller, Inno Setup)
+        run: packaging\build.ps1
+
+      - name: SHA-256
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $setup = "dist\installer\AltEx-Setup-$v.exe"
+          $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "$setup.sha256" -Value "$hash  AltEx-Setup-$v.exe" -Encoding ascii -NoNewline
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AltEx-Setup-${{ steps.version.outputs.version }}
+          path: pc_monitor/dist/installer/
+          retention-days: 30
+
+      - name: Выпуск в Releases
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          gh release create "v$v" "dist\installer\AltEx-Setup-$v.exe" "dist\installer\AltEx-Setup-$v.exe.sha256" --title "AltEx $v" --generate-notes

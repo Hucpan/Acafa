@@ -27,3 +27,14 @@ py -m venv .venv
 
 Не в репозитории (остаются на каждом компьютере свои): `.venv`, собранные установщики (`dist`, `build`),
 журналы `logs`, пароли и токены (`secrets.dat`).
+
+## Установщик
+
+GitHub собирает его сам (вкладка **Actions**, «Установщик AltEx»):
+
+- после каждого `git push` — готовый `AltEx-Setup-*.exe` лежит в Actions → последний запуск → Artifacts;
+- новая версия для объектов: поднять `APP_VERSION` в `pc_monitor/leak_monitor/app_paths.py`, push, затем
+  `git tag v1.2.0` и `git push origin v1.2.0` — установщик появится в **Releases**,
+  а программы с `github_repo = "Hucpan/Acafa"` в `[updates]` увидят обновление.
+
+Собрать на своём компьютере по-прежнему можно: `pc_monitor\packaging\build.bat` (нужен Inno Setup 6).
