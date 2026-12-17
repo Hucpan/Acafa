@@ -1,10 +1,11 @@
-"""Где лежат файлы программы AltEx.
+"""Где лежат файлы программы AltExFlood.
 
 Из исходников (python -m leak_monitor) всё берётся из папки проекта, как раньше.
-В установленной программе (AltEx.exe, собранной PyInstaller):
+В установленной программе (AltExFlood.exe, собранной PyInstaller):
   * файлы программы — в Program Files, только чтение;
-  * настройки фирмы — в %ProgramData%\\AltEx: config.toml, план этажа, журналы, тема окна.
+  * настройки фирмы — в %ProgramData%\\AltExFlood: config.toml, план этажа, журналы, тема окна.
     При первом запуске туда копируются заготовки; обновление программы их не трогает.
+  * до 1.2.0 программа называлась AltEx: настройки из %ProgramData%\\AltEx один раз переносятся в новую папку.
 """
 
 from __future__ import annotations
@@ -16,12 +17,15 @@ import shutil
 import sys
 from pathlib import Path
 
-APP_NAME = "AltEx"
-APP_VERSION = "1.1.0"  # единственное место версии: отсюда её берут программа и установщик
+APP_NAME = "AltExFlood"
+LEGACY_APP_NAMES = ("AltEx",)  # прежние имена программы: их настройки переносятся
+MIGRATION_MARKER = ".migrated.json"
+MIGRATION_SKIP = {"updates"}  # старые установщики переносить незачем
+APP_VERSION = "1.2.0"  # единственное место версии: отсюда её берут программа и установщик
 CONFIG_NAME = "config.toml"
 DEMO_CONFIG_NAME = "config.demo.toml"
 DEFAULTS_DIR = "defaults"  # заготовки внутри сборки
-ICON_NAME = "altex.ico"
+ICON_NAME = "altexflood.ico"
 DEFAULTS_MANIFEST = ".defaults.json"  # какие заготовки (и какой версии) программа положила в папку фирмы
 # заготовки из версий до 1.1.0, у которых ещё не было .defaults.json: их тоже можно обновлять
 PREVIOUSLY_SHIPPED = {
@@ -64,8 +68,41 @@ def ensure_data_files() -> Path:
     target = data_dir()
     if not is_frozen():
         return target
+    migrate_legacy_data(target)
     sync_defaults(bundle_dir() / DEFAULTS_DIR, target)
     return target
+
+
+def migrate_legacy_data(target: Path) -> list[str]:
+    """Один раз скопировать настройки из папки прежнего имени программы (AltEx → AltExFlood).
+
+    Копируются только файлы, которых в новой папке ещё нет; старая папка остаётся как есть.
+    Возвращает список скопированных файлов.
+    """
+    marker = target / MIGRATION_MARKER
+    if marker.exists():
+        return []
+    copied: list[str] = []
+    source_name = ""
+    for name in LEGACY_APP_NAMES:
+        source = target.parent / name
+        if source == target or not source.is_dir():
+            continue
+        source_name = name
+        for item in sorted(source.rglob("*")):
+            relative = item.relative_to(source)
+            if not item.is_file() or relative.parts[0] in MIGRATION_SKIP:
+                continue
+            destination = target / relative
+            if destination.exists():
+                continue
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(item, destination)
+            copied.append(relative.as_posix())
+        break
+    target.mkdir(parents=True, exist_ok=True)
+    marker.write_text(json.dumps({"from": source_name, "files": len(copied)}), encoding="utf-8")
+    return copied
 
 
 def _sha256(path: Path) -> str:

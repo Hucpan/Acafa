@@ -1,9 +1,9 @@
-# Сборка установщика AltEx на GitHub (Windows).
+# Сборка установщика AltExFlood на GitHub (Windows).
 #   * любой push / pull request — тесты + установщик во вкладке Actions (артефакт, хранится 30 дней);
-#   * тег vX.Y.Z — то же + выпуск в Releases: AltEx-Setup-X.Y.Z.exe и .sha256.
-#     Установленные программы с github_repo = "Hucpan/Acafa" увидят обновление.
+#   * тег vX.Y.Z — то же + выпуск в Releases: AltExFlood-Setup-X.Y.Z.exe и .sha256.
+#     Установленные программы с github_repo = "Hucpan/AltExFlood" увидят обновление.
 #     Тег должен совпадать с APP_VERSION в pc_monitor/leak_monitor/app_paths.py.
-name: Установщик AltEx
+name: Установщик AltExFlood
 
 on:
   push:
@@ -59,13 +59,13 @@ jobs:
       - name: SHA-256
         run: |
           $v = "${{ steps.version.outputs.version }}"
-          $setup = "dist\installer\AltEx-Setup-$v.exe"
+          $setup = "dist\installer\AltExFlood-Setup-$v.exe"
           $hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLower()
-          Set-Content -Path "$setup.sha256" -Value "$hash  AltEx-Setup-$v.exe" -Encoding ascii -NoNewline
+          Set-Content -Path "$setup.sha256" -Value "$hash  AltExFlood-Setup-$v.exe" -Encoding ascii -NoNewline
 
       - uses: actions/upload-artifact@v4
         with:
-          name: AltEx-Setup-${{ steps.version.outputs.version }}
+          name: AltExFlood-Setup-${{ steps.version.outputs.version }}
           path: pc_monitor/dist/installer/
           retention-days: 30
 
@@ -75,4 +75,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $v = "${{ steps.version.outputs.version }}"
-          gh release create "v$v" "dist\installer\AltEx-Setup-$v.exe" "dist\installer\AltEx-Setup-$v.exe.sha256" --title "AltEx $v" --generate-notes
+          gh release create "v$v" "dist\installer\AltExFlood-Setup-$v.exe" "dist\installer\AltExFlood-Setup-$v.exe.sha256" --title "AltExFlood $v" --generate-notes

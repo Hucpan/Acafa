@@ -27,7 +27,7 @@ from .widgets import Card, Pill
 
 logger = logging.getLogger(__name__)
 
-PIN_SALT = "AltEx:"
+PIN_SALT = "AltEx:"  # не менять: иначе не подойдёт уже сохранённый код доступа
 PORT_SEPARATOR = " — "
 WINDOW_SIZE = "860x720"
 FIELD_WIDTH = 34
@@ -45,12 +45,12 @@ def check_pin(parent: tk.Misc, config: AppConfig) -> bool:
     """Спросить код доступа, если он задан."""
     if not config.access.pin_hash:
         return True
-    pin = simpledialog.askstring("AltEx", tr("קוד גישה להגדרות:"), show="*", parent=parent)
+    pin = simpledialog.askstring("AltExFlood", tr("קוד גישה להגדרות:"), show="*", parent=parent)
     if pin is None:
         return False
     if pin_hash(pin) == config.access.pin_hash:
         return True
-    messagebox.showerror("AltEx", tr("קוד שגוי."), parent=parent)
+    messagebox.showerror("AltExFlood", tr("קוד שגוי."), parent=parent)
     return False
 
 
@@ -103,7 +103,7 @@ class SettingsWindow:
         self.anchor = i18n.anchor_start()
         self.start, self.end = i18n.side_start(), i18n.side_end()
         self.window = tk.Toplevel(root)
-        self.window.title(f"AltEx — {t('הגדרות')}")
+        self.window.title(f"AltExFlood — {t('הגדרות')}")
         self.window.geometry(WINDOW_SIZE)
         self.window.minsize(760, 600)
         self.window.configure(bg=palette.app_bg)
@@ -383,7 +383,7 @@ class SettingsWindow:
             current = row["port"].get()
             row["port"].configure(values=ports or [current])
         if not ports:
-            messagebox.showinfo("AltEx", tr("לא נמצאו פורטי COM במחשב."), parent=self.window)
+            messagebox.showinfo("AltExFlood", tr("לא נמצאו פורטי COM במחשב."), parent=self.window)
 
     def _test_port(self, port: str) -> None:
         try:
@@ -395,9 +395,9 @@ class SettingsWindow:
             text = str(error)
             if "PermissionError" in text or "Access is denied" in text:
                 text = t("הפורט תפוס — ייתכן שהתוכנה עצמה כבר משתמשת בו (זה תקין).")
-            messagebox.showwarning("AltEx", ui(f"{port}: {text}"), parent=self.window)
+            messagebox.showwarning("AltExFlood", ui(f"{port}: {text}"), parent=self.window)
             return
-        messagebox.showinfo("AltEx", tr("{port}: הפורט קיים ופנוי.", port=port), parent=self.window)
+        messagebox.showinfo("AltExFlood", tr("{port}: הפורט קיים ופנוי.", port=port), parent=self.window)
 
     # ---------- вкладка «חיישנים» ----------
 
@@ -531,31 +531,31 @@ class SettingsWindow:
         try:
             email = self._email_form()
         except ValueError:
-            messagebox.showerror("AltEx", tr("פורט SMTP חייב להיות מספר."), parent=self.window)
+            messagebox.showerror("AltExFlood", tr("פורט SMTP חייב להיות מספר."), parent=self.window)
             return
         password = self._secret(self.smtp_password, EMAIL_PASSWORD)
-        subject, body = t("AltEx — הודעת בדיקה"), t("זוהי הודעת בדיקה ממערכת ניטור הנזילות AltEx.")
+        subject, body = t("AltExFlood — הודעת בדיקה"), t("זוהי הודעת בדיקה ממערכת ניטור הנזילות AltExFlood.")
 
         def work() -> str:
             result = notify.send_email(email, password, subject, body)
             return t("המייל נשלח בהצלחה.") if result.ok else t("שליחה נכשלה: {error}", error=result.error)
 
-        self._in_background(work, t("AltEx — מייל"))
+        self._in_background(work, t("AltExFlood — מייל"))
 
     def _test_telegram(self) -> None:
         telegram = self._telegram_form()
         token = self._secret(self.telegram_token, TELEGRAM_TOKEN)
 
         def work() -> str:
-            result = notify.send_telegram(telegram, token, t("AltEx — הודעת בדיקה ✅"))
+            result = notify.send_telegram(telegram, token, t("AltExFlood — הודעת בדיקה ✅"))
             return t("ההודעה נשלחה לטלגרם.") if result.ok else t("שליחה נכשלה: {error}", error=result.error)
 
-        self._in_background(work, "AltEx — Telegram")
+        self._in_background(work, "AltExFlood — Telegram")
 
     def _find_chats(self) -> None:
         token = self._secret(self.telegram_token, TELEGRAM_TOKEN)
         if not token:
-            messagebox.showwarning("AltEx", tr("קודם הזינו את טוקן הבוט."), parent=self.window)
+            messagebox.showwarning("AltExFlood", tr("קודם הזינו את טוקן הבוט."), parent=self.window)
             return
 
         def run() -> None:
@@ -566,10 +566,12 @@ class SettingsWindow:
 
     def _chats_found(self, chats: list[tuple[str, str]], error: str) -> None:
         if error:
-            messagebox.showerror("AltEx", tr("שגיאה: {error}", error=error), parent=self.window)
+            messagebox.showerror("AltExFlood", tr("שגיאה: {error}", error=error), parent=self.window)
             return
         if not chats:
-            messagebox.showinfo("AltEx", tr("לא נמצאו צ'אטים. שלחו לבוט הודעה מהטלפון ונסו שוב."), parent=self.window)
+            messagebox.showinfo(
+                "AltExFlood", tr("לא נמצאו צ'אטים. שלחו לבוט הודעה מהטלפון ונסו שוב."), parent=self.window
+            )
             return
         known = split_floors(self.chat_ids.get())
         for chat_id, _name in chats:
@@ -578,7 +580,7 @@ class SettingsWindow:
         self.chat_ids.delete(0, "end")
         self.chat_ids.insert(0, ", ".join(known))
         names = "\n".join(f"{chat_id} — {name}" for chat_id, name in chats)
-        messagebox.showinfo("AltEx", tr("נמצאו:") + "\n" + names, parent=self.window)
+        messagebox.showinfo("AltExFlood", tr("נמצאו:") + "\n" + names, parent=self.window)
 
     # ---------- вкладка «כללי» ----------
 
@@ -625,7 +627,7 @@ class SettingsWindow:
         )
         self._row(body, 0, "גרסה מותקנת", version)
         self.github_repo = self._entry(body, updates.get("github_repo", ""))
-        self._row(body, 1, "מאגר GitHub", self.github_repo, "בעלים/שם, למשל altex/altex-releases")
+        self._row(body, 1, "מאגר GitHub", self.github_repo, "בעלים/שם, למשל Hucpan/AltExFlood")
         buttons = tk.Frame(body, bg=self.palette.panel)
         buttons.grid(row=2, column=1, sticky=self.anchor, pady=4)
         self._small_button(buttons, "בדוק עדכונים", self._check_updates).pack(side=self.start, padx=(0, 6))
@@ -694,7 +696,7 @@ class SettingsWindow:
             + "\n"
             + tr("בזמן הזה הבניין אינו מנוטר.")
         )
-        if not messagebox.askyesno("AltEx", question, parent=self.window):
+        if not messagebox.askyesno("AltExFlood", question, parent=self.window):
             return
         self.install_button.pack_forget()
         progress = lambda done, total: self.window.after(  # noqa: E731
@@ -804,12 +806,12 @@ class SettingsWindow:
             if secrets:
                 self.secrets.update(secrets)
         except (ConfigError, ValueError, KeyError) as error:
-            messagebox.showerror("AltEx", tr("לא נשמר: {error}", error=error), parent=self.window)
+            messagebox.showerror("AltExFlood", tr("לא נשמר: {error}", error=error), parent=self.window)
             self.raw = config_writer.read_raw(self.config_path)
             return
         except (OSError, SecretStoreError) as error:
             logger.exception("Не удалось сохранить настройки")
-            messagebox.showerror("AltEx", tr("שגיאה בשמירה: {error}", error=error), parent=self.window)
+            messagebox.showerror("AltExFlood", tr("שגיאה בשמירה: {error}", error=error), parent=self.window)
             return
         logger.info("Настройки сохранены в %s", self.config_path)
         self.window.destroy()

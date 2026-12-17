@@ -1,4 +1,4 @@
-"""Иконка AltEx (assets/altex.ico): белая капля на синем скруглённом квадрате, все размеры Windows."""
+"""Иконка AltExFlood (assets/altexflood.ico): белая капля на синем скруглённом квадрате, все размеры Windows."""
 
 from pathlib import Path
 
@@ -9,7 +9,7 @@ ICON_COLOR = "#0ea5e9"
 
 
 def main() -> None:
-    target = Path(__file__).resolve().parent.parent / "assets" / "altex.ico"
+    target = Path(__file__).resolve().parent.parent / "assets" / "altexflood.ico"
     big = droplet_logo(256, ICON_COLOR)
     big.save(target, sizes=[(size, size) for size in SIZES])
     big.save(target.with_suffix(".png"))

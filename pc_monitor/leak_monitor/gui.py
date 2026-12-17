@@ -273,7 +273,7 @@ class LeakMonitorApp:
         if self.container is not None:
             self.container.destroy()
         palette = self.palette
-        self.root.title(t("AltEx — מערכת ניטור ובקרת נזילות מים") + (t(" (סימולציה)") if self.simulation else ""))
+        self.root.title(t("AltExFlood — מערכת ניטור ובקרת נזילות מים") + (t(" (סימולציה)") if self.simulation else ""))
         rtl = i18n.is_rtl()
         # список этажей — со стороны начала чтения: справа в иврите, слева в английском и русском
         self.list_column, self.aside_column = (2, 0) if rtl else (0, 2)
@@ -1174,7 +1174,7 @@ class LeakMonitorApp:
 
     def _settings_saved(self) -> None:
         question = tr("ההגדרות נשמרו.") + "\n" + tr("להפעיל מחדש את התוכנה עכשיו כדי שייכנסו לתוקף?")
-        if self.on_restart is not None and messagebox.askyesno("AltEx", question):
+        if self.on_restart is not None and messagebox.askyesno("AltExFlood", question):
             self.on_restart()
 
     def _confirm_exit(self) -> None:

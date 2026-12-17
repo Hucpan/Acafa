@@ -1,8 +1,8 @@
-# Acafa — система обнаружения протечек (70 этажей)
+# AltExFlood — система обнаружения протечек (70 этажей)
 
 | Папка | Что внутри |
 |---|---|
-| `pc_monitor/` | программа диспетчерской AltEx (подробно — `pc_monitor/README.md`) |
+| `pc_monitor/` | программа диспетчерской AltExFlood (подробно — `pc_monitor/README.md`) |
 | `firmware/node/` | прошивка узла этажа (Pico, MicroPython) |
 | `firmware/bridge/` | мост USB ↔ RS-485 для стола (Pico №2) |
 | `docs/` | схема пайки |
@@ -14,8 +14,8 @@
 
 ```powershell
 gh auth login
-gh repo clone Hucpan/Acafa
-cd Acafa\pc_monitor
+gh repo clone Hucpan/AltExFlood
+cd AltExFlood\pc_monitor
 py -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt pytest ruff pyinstaller mpremote
 ```
@@ -30,11 +30,11 @@ py -m venv .venv
 
 ## Установщик
 
-GitHub собирает его сам (вкладка **Actions**, «Установщик AltEx»):
+GitHub собирает его сам (вкладка **Actions**, «Установщик AltExFlood»):
 
-- после каждого `git push` — готовый `AltEx-Setup-*.exe` лежит в Actions → последний запуск → Artifacts;
+- после каждого `git push` — готовый `AltExFlood-Setup-*.exe` лежит в Actions → последний запуск → Artifacts;
 - новая версия для объектов: поднять `APP_VERSION` в `pc_monitor/leak_monitor/app_paths.py`, push, затем
   `git tag v1.2.0` и `git push origin v1.2.0` — установщик появится в **Releases**,
-  а программы с `github_repo = "Hucpan/Acafa"` в `[updates]` увидят обновление.
+  а программы с `github_repo = "Hucpan/AltExFlood"` в `[updates]` увидят обновление.
 
 Собрать на своём компьютере по-прежнему можно: `pc_monitor\packaging\build.bat` (нужен Inno Setup 6).

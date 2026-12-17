@@ -34,8 +34,8 @@ NETWORK_TIMEOUT_S = 20
 TELEGRAM_API = "https://api.telegram.org"
 TELEGRAM_MAX_CHARS = 4000
 
-ALARM_TITLE = "🚨 AltEx — אזעקה"
-INFO_TITLE = "AltEx — עדכון"
+ALARM_TITLE = "🚨 AltExFlood — אזעקה"
+INFO_TITLE = "AltExFlood — עדכון"
 
 
 @dataclass(frozen=True)

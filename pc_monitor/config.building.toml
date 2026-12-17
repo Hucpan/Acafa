@@ -17,8 +17,8 @@ beep_pause_ms = 300
 directory = "logs"
 
 [updates]
-# Публичный репозиторий GitHub с выпусками AltEx, вида "владелец/имя". Пусто — обновления выключены.
-github_repo = ""
+# Публичный репозиторий GitHub с выпусками AltExFlood, вида "владелец/имя". Пусто — обновления выключены.
+github_repo = "Hucpan/AltExFlood"
 check_on_start = true           # проверять новую версию при запуске программы
 
 [simulation]

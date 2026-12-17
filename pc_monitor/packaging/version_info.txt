@@ -4,11 +4,11 @@ VSVersionInfo(
   kids=[
     StringFileInfo([StringTable("040904B0", [
       StringStruct("CompanyName", "AltEx"),
-      StringStruct("FileDescription", "AltEx - water leak monitoring"),
+      StringStruct("FileDescription", "AltExFlood - water leak monitoring"),
       StringStruct("FileVersion", "{version}"),
-      StringStruct("InternalName", "AltEx"),
-      StringStruct("OriginalFilename", "AltEx.exe"),
-      StringStruct("ProductName", "AltEx"),
+      StringStruct("InternalName", "AltExFlood"),
+      StringStruct("OriginalFilename", "AltExFlood.exe"),
+      StringStruct("ProductName", "AltExFlood"),
       StringStruct("ProductVersion", "{version}")])]),
     VarFileInfo([VarStruct("Translation", [1033, 1200])])
   ]

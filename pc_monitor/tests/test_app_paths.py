@@ -50,3 +50,29 @@ def test_plan_from_old_version_without_manifest_is_updated(tmp_path, monkeypatch
     make_defaults(source, b"plan v2")
     assert "assets/floor_plan_neat.png" in app_paths.sync_defaults(source, target)
     assert (target / "assets" / "floor_plan_neat.png").read_bytes() == b"plan v2"
+
+
+def test_settings_of_old_name_are_moved_once(tmp_path) -> None:
+    old, new = tmp_path / "AltEx", tmp_path / "AltExFlood"
+    (old / "logs").mkdir(parents=True)
+    (old / "updates").mkdir()
+    (old / "config.toml").write_bytes(b"firm settings")
+    (old / "secrets.dat").write_bytes(b"secret")
+    (old / "logs" / "events.csv").write_bytes(b"log")
+    (old / "updates" / "AltEx-Setup-1.1.0.exe").write_bytes(b"exe")
+    new.mkdir()
+    (new / "ui_settings.json").write_bytes(b'{"language": "ru"}')  # его пишет установщик
+    (old / "ui_settings.json").write_bytes(b"old")
+    copied = app_paths.migrate_legacy_data(new)
+    assert sorted(copied) == ["config.toml", "logs/events.csv", "secrets.dat"]
+    assert (new / "config.toml").read_bytes() == b"firm settings"
+    assert (new / "ui_settings.json").read_bytes() == b'{"language": "ru"}'
+    assert (old / "config.toml").exists()  # старая папка не трогается
+    (new / "config.toml").unlink()
+    assert app_paths.migrate_legacy_data(new) == []  # второй раз ничего не переносится
+    assert not (new / "config.toml").exists()
+
+
+def test_no_old_folder_nothing_to_move(tmp_path) -> None:
+    assert app_paths.migrate_legacy_data(tmp_path / "AltExFlood") == []
+    assert (tmp_path / "AltExFlood" / app_paths.MIGRATION_MARKER).exists()

@@ -1,6 +1,6 @@
 """Запуск: python -m leak_monitor [--config config.toml] [--simulate] [--demo].
 
-В установленной программе это AltEx.exe с теми же ключами."""
+В установленной программе это AltExFlood.exe с теми же ключами."""
 
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ _instance_mutex = None  # держим ссылку, пока программа
 
 
 def show_error(title: str, text: str) -> None:
-    """Сообщение об ошибке: у AltEx.exe нет консоли, поэтому окно."""
+    """Сообщение об ошибке: у AltExFlood.exe нет консоли, поэтому окно."""
     print(f"{title}: {text}", file=sys.stderr)
     try:
         from tkinter import messagebox
@@ -61,6 +61,7 @@ def already_running() -> bool:
     import ctypes
 
     kernel32 = ctypes.windll.kernel32
+    # имя от AltEx: старая и новая программа не запустятся вместе
     _instance_mutex = kernel32.CreateMutexW(None, False, "Global\\AltExLeakMonitor")
     return kernel32.GetLastError() == ERROR_ALREADY_EXISTS
 
@@ -73,7 +74,7 @@ def setup_logging(directory: Path) -> None:
     )
     file_handler.setFormatter(formatter)
     handlers: list[logging.Handler] = [file_handler]
-    if sys.stderr is not None:  # у AltEx.exe без консоли stderr нет
+    if sys.stderr is not None:  # у AltExFlood.exe без консоли stderr нет
         console = logging.StreamHandler()
         console.setFormatter(formatter)
         handlers.append(console)

@@ -2,6 +2,16 @@
 
 Контекст проекта для Claude Code. Всё ниже уже решено в обсуждении. Отвечай по-русски, коротко.
 
+## Названия
+
+- **AltEx** — название фирмы. Её программы называются AltEx + назначение: **AltExFlood** — эта (протечки),
+  дальше, например, AltExDoor (автоматические двери).
+- Программа, exe, установщик, папка настроек (`C:\ProgramData\AltExFlood`) и репозиторий `Hucpan/AltExFlood` — AltExFlood.
+  Издатель в установщике и CompanyName — AltEx.
+- До 1.2.0 программа называлась AltEx: настройки из `C:\ProgramData\AltEx` переносятся сами при первом запуске.
+  Не менять: `_ENTROPY` в `secret_store.py` и `PIN_SALT` в `settings_window.py` (иначе не прочитаются старые секреты и код доступа),
+  имя mutex `Global\AltExLeakMonitor`.
+
 ## Архитектура
 
 - Проводная система, без Wi-Fi.
@@ -56,7 +66,7 @@
 - `pc_monitor/` — программа на компьютер (Python, tkinter, свой Modbus RTU master на pyserial, симулятор `--simulate`, тесты pytest).
 - `firmware/node/` — прошивка узла этажа (MicroPython): `main.py`, `modbus_slave.py`, `config.py` (адрес, маска датчиков, WATCHDOG).
 - `firmware/bridge/` — прошивка приёмника Pico №2 для стола (мост USB ↔ RS-485). Остановить мост — держать BOOTSEL ~1 с.
-- `pc_monitor/packaging/` — сборка установщика **AltEx** (PyInstaller + Inno Setup 6, `build.bat`); настройки фирмы в `C:\ProgramData\AltEx`.
+- `pc_monitor/packaging/` — сборка установщика **AltExFlood** (PyInstaller + Inno Setup 6, `build.bat`); настройки фирмы в `C:\ProgramData\AltExFlood`.
   Версия — `APP_VERSION` в `leak_monitor/app_paths.py`; обновления через GitHub Releases (`packaging/release.ps1`, раздел `[updates]` в config). Интерфейс he/en/ru, переключается на ходу.
 - Стол проверен 16.12.2026: MicroPython 1.29 на обеих Pico, приёмник = COM9, этаж 1 отвечает, тревога и «התייבש» доходят до программы.
   Заливка файлов: `pc_monitor/.venv/Scripts/mpremote connect COMx cp ... :main.py`.

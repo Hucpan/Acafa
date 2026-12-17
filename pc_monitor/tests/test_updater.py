@@ -16,12 +16,12 @@ SETUP = b"MZ fake installer bytes" * 100
 SETUP_SHA = hashlib.sha256(SETUP).hexdigest()
 REPO = "altex/altex-releases"
 API = updater.LATEST_RELEASE_URL.format(repo=REPO)
-SETUP_URL = "https://github.com/altex/altex-releases/releases/download/v1.2.0/AltEx-Setup-1.2.0.exe"
+SETUP_URL = "https://github.com/altex/altex-releases/releases/download/v1.2.0/AltExFlood-Setup-1.2.0.exe"
 
 
 def release_json(**overrides) -> dict:
     setup = {
-        "name": "AltEx-Setup-1.2.0.exe",
+        "name": "AltExFlood-Setup-1.2.0.exe",
         "browser_download_url": SETUP_URL,
         "size": len(SETUP),
         "digest": f"sha256:{SETUP_SHA}",
@@ -63,15 +63,15 @@ def test_version_compare(remote: str, local: str, newer: bool) -> None:
 def test_fetch_latest_uses_github_digest() -> None:
     release = updater.fetch_latest(REPO, web(release_json()))
     assert release.version == "1.2.0"
-    assert release.asset_name == "AltEx-Setup-1.2.0.exe"
+    assert release.asset_name == "AltExFlood-Setup-1.2.0.exe"
     assert release.sha256 == SETUP_SHA
 
 
 def test_checksum_file_when_no_digest() -> None:
     checksum_url = SETUP_URL + ".sha256"
     data = release_json(setup={"digest": None})
-    data["assets"].append({"name": "AltEx-Setup-1.2.0.exe.sha256", "browser_download_url": checksum_url})
-    fake = web(data, **{checksum_url: f"{SETUP_SHA}  AltEx-Setup-1.2.0.exe\n".encode()})
+    data["assets"].append({"name": "AltExFlood-Setup-1.2.0.exe.sha256", "browser_download_url": checksum_url})
+    fake = web(data, **{checksum_url: f"{SETUP_SHA}  AltExFlood-Setup-1.2.0.exe\n".encode()})
     assert updater.fetch_latest(REPO, fake).sha256 == SETUP_SHA
 
 
@@ -81,7 +81,7 @@ def test_release_without_checksum_is_refused() -> None:
 
 
 def test_foreign_download_link_is_refused() -> None:
-    data = release_json(setup={"browser_download_url": "https://example.com/AltEx-Setup-1.2.0.exe"})
+    data = release_json(setup={"browser_download_url": "https://example.com/AltExFlood-Setup-1.2.0.exe"})
     with pytest.raises(updater.UpdateError):
         updater.fetch_latest(REPO, web(data))
 

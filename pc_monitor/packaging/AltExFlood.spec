@@ -1,10 +1,10 @@
-# Сборка AltEx.exe: запустить packaging\build.bat (он вызывает build.ps1)
+# Сборка AltExFlood.exe: запустить packaging\build.bat (он вызывает build.ps1)
 # Папка с программой (не один файл): быстрее стартует и реже ловит ложные срабатывания антивирусов.
 import sys
 from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
-BUILD = ROOT / "build" / "altex"
+BUILD = ROOT / "build" / "altexflood"
 
 # версия exe берётся из программы (leak_monitor/app_paths.py), шаблон — packaging/version_info.txt
 sys.path.insert(0, str(ROOT))
@@ -20,10 +20,10 @@ VERSION_FILE.write_text(
 )
 
 a = Analysis(
-    [str(ROOT / "packaging" / "altex_main.py")],
+    [str(ROOT / "packaging" / "altexflood_main.py")],
     pathex=[str(ROOT)],
     datas=[
-        (str(ROOT / "assets" / "altex.ico"), "assets"),
+        (str(ROOT / "assets" / "altexflood.ico"), "assets"),
         (str(BUILD / "defaults"), "defaults"),
     ],
     hiddenimports=["serial.tools.list_ports"],
@@ -35,9 +35,9 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="AltEx",
-    icon=str(ROOT / "assets" / "altex.ico"),
+    name="AltExFlood",
+    icon=str(ROOT / "assets" / "altexflood.ico"),
     version=str(VERSION_FILE),
     console=False,
 )
-coll = COLLECT(exe, a.binaries, a.datas, name="AltEx")
+coll = COLLECT(exe, a.binaries, a.datas, name="AltExFlood")

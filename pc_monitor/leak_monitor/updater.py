@@ -1,12 +1,12 @@
-"""Обновления AltEx через GitHub Releases.
+"""Обновления AltExFlood через GitHub Releases.
 
 Как это работает:
-  * в настройках указан публичный репозиторий вида «владелец/имя» (например altex/altex-releases);
+  * в настройках указан публичный репозиторий вида «владелец/имя» (например Hucpan/AltExFlood);
   * программа спрашивает GitHub о последнем выпуске (releases/latest) и сравнивает его тег (v1.2.0)
     со своей версией;
-  * если выпуск новее — скачивает из него файл AltEx-Setup-*.exe, сверяет SHA-256 с тем,
+  * если выпуск новее — скачивает из него файл AltExFlood-Setup-*.exe, сверяет SHA-256 с тем,
     что сообщает GitHub, и запускает установщик в тихом режиме;
-  * установщик заменяет программу (настройки и журналы в %ProgramData%\\AltEx не трогает)
+  * установщик заменяет программу (настройки и журналы в %ProgramData%\\AltExFlood не трогает)
     и сам запускает новую версию.
 
 Токены и пароли не нужны: публичные выпуски читаются без входа в GitHub.
@@ -33,14 +33,14 @@ logger = logging.getLogger(__name__)
 LATEST_RELEASE_URL = "https://api.github.com/repos/{repo}/releases/latest"
 DOWNLOAD_PREFIX = "https://github.com/"  # файлы выпусков отдаёт только сам GitHub
 REPO_PATTERN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
-SETUP_ASSET = re.compile(r"^AltEx-Setup-[0-9][0-9A-Za-z.-]*\.exe$", re.IGNORECASE)
+SETUP_ASSET = re.compile(r"^AltExFlood-Setup-[0-9][0-9A-Za-z.-]*\.exe$", re.IGNORECASE)
 CHECKSUM_SUFFIX = ".sha256"
-USER_AGENT = "AltEx-updater"
+USER_AGENT = "AltExFlood-updater"
 TIMEOUT_S = 20
 CHUNK_SIZE = 256 * 1024
 MAX_SETUP_SIZE = 300 * 1024 * 1024  # больше установщик быть не может — значит, файл не тот
 MAX_CHECKSUM_SIZE = 4096
-# язык программы → язык мастера установки (имена из [Languages] в AltEx.iss)
+# язык программы → язык мастера установки (имена из [Languages] в AltExFlood.iss)
 SETUP_LANGUAGES = {"he": "hebrew", "en": "english", "ru": "russian"}
 SHELL_EXECUTE_OK = 32  # ShellExecuteW: больше 32 — запущено
 
@@ -113,7 +113,7 @@ def fetch_latest(repo: str, opener: Opener = urllib.request.urlopen) -> Release:
         assets = {str(item.get("name", "")): item for item in data.get("assets", [])}
         setup = next((item for name, item in assets.items() if SETUP_ASSET.match(name)), None)
         if setup is None:
-            raise UpdateError(msg("בגרסה {version} אין קובץ התקנה AltEx-Setup", version=tag))
+            raise UpdateError(msg("בגרסה {version} אין קובץ התקנה AltExFlood-Setup", version=tag))
         url = str(setup.get("browser_download_url", ""))
         if not url.startswith(DOWNLOAD_PREFIX):
             raise UpdateError(msg("קישור הורדה לא מוכר"))
@@ -186,7 +186,7 @@ def download(
 
 
 def installer_arguments(language: str) -> str:
-    """Тихая установка поверх старой версии; новая версия запускается сама (см. [Run] в AltEx.iss)."""
+    """Тихая установка поверх старой версии; новая версия запускается сама (см. [Run] в AltExFlood.iss)."""
     setup_language = SETUP_LANGUAGES.get(language, SETUP_LANGUAGES["he"])
     return f"/SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /LANG={setup_language}"
 

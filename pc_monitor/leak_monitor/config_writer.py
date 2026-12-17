@@ -15,7 +15,7 @@ from pathlib import Path
 from .config import AppConfig, load_config
 
 HEADER = (
-    "# Настройки AltEx. Файл переписывается окном «הגדרות» в программе.\n"
+    "# Настройки AltExFlood. Файл переписывается окном «הגדרות» в программе.\n"
     "# Пароль почты и токен Telegram здесь не хранятся — они в secrets.dat (зашифрованы Windows).\n"
 )
 

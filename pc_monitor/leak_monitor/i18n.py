@@ -35,9 +35,9 @@ _current = DEFAULT_LANGUAGE
 # иврит → (английский, русский)
 TRANSLATIONS: dict[str, tuple[str, str]] = {
     # ---------- главное окно ----------
-    "AltEx — מערכת ניטור ובקרת נזילות מים": (
-        "AltEx — Water Leak Monitoring System",
-        "AltEx — Система мониторинга протечек воды",
+    "AltExFlood — מערכת ניטור ובקרת נזילות מים": (
+        "AltExFlood — Water Leak Monitoring System",
+        "AltExFlood — Система мониторинга протечек воды",
     ),
     " (סימולציה)": (" (simulation)", " (симуляция)"),
     "מערכת ניטור ובקרת נזילות מים": ("Water Leak Monitoring System", "Мониторинг протечек воды"),
@@ -175,8 +175,8 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "אין תשובה": ("no reply", "нет ответа"),
     "התשובה נקטעה": ("reply cut off", "ответ оборвался"),
     # ---------- уведомления, журнал, запуск ----------
-    "🚨 AltEx — אזעקה": ("🚨 AltEx — Alarm", "🚨 AltEx — Тревога"),
-    "AltEx — עדכון": ("AltEx — Update", "AltEx — Обновление"),
+    "🚨 AltExFlood — אזעקה": ("🚨 AltExFlood — Alarm", "🚨 AltExFlood — Тревога"),
+    "AltExFlood — עדכון": ("AltExFlood — Update", "AltExFlood — Обновление"),
     "ועוד {hidden} אירועים — ראו ביומן התוכנה": (
         "and {hidden} more events — see the program log",
         "и ещё событий: {hidden} — см. журнал программы",
@@ -329,15 +329,15 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "נמענים (בפסיק)": ("Recipients (commas)", "Получатели (через запятую)"),
     "שלח מייל בדיקה": ("Send test email", "Отправить тестовое письмо"),
     "פורט SMTP חייב להיות מספר.": ("SMTP port must be a number.", "Порт SMTP должен быть числом."),
-    "AltEx — הודעת בדיקה": ("AltEx — test message", "AltEx — тестовое сообщение"),
-    "זוהי הודעת בדיקה ממערכת ניטור הנזילות AltEx.": (
-        "This is a test message from the AltEx leak monitoring system.",
-        "Это тестовое сообщение от системы мониторинга протечек AltEx.",
+    "AltExFlood — הודעת בדיקה": ("AltExFlood — test message", "AltExFlood — тестовое сообщение"),
+    "זוהי הודעת בדיקה ממערכת ניטור הנזילות AltExFlood.": (
+        "This is a test message from the AltExFlood leak monitoring system.",
+        "Это тестовое сообщение от системы мониторинга протечек AltExFlood.",
     ),
     "המייל נשלח בהצלחה.": ("The email was sent.", "Письмо отправлено."),
     "שליחה נכשלה: {error}": ("Sending failed: {error}", "Не отправлено: {error}"),
-    "AltEx — מייל": ("AltEx — email", "AltEx — почта"),
-    "AltEx — הודעת בדיקה ✅": ("AltEx — test message ✅", "AltEx — тестовое сообщение ✅"),
+    "AltExFlood — מייל": ("AltExFlood — email", "AltExFlood — почта"),
+    "AltExFlood — הודעת בדיקה ✅": ("AltExFlood — test message ✅", "AltExFlood — тестовое сообщение ✅"),
     "ההודעה נשלחה לטלגרם.": ("The message was sent to Telegram.", "Сообщение отправлено в Telegram."),
     "קודם הזינו את טוקן הבוט.": ("Enter the bot token first.", "Сначала введите токен бота."),
     "שגיאה: {error}": ("Error: {error}", "Ошибка: {error}"),
@@ -405,9 +405,9 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
         "GitHub repository",
         "Репозиторий GitHub",
     ),
-    "בעלים/שם, למשל altex/altex-releases": (
-        "owner/name, e.g. altex/altex-releases",
-        "владелец/имя, например altex/altex-releases",
+    "בעלים/שם, למשל Hucpan/AltExFlood": (
+        "owner/name, e.g. Hucpan/AltExFlood",
+        "владелец/имя, например Hucpan/AltExFlood",
     ),
     "בדוק עדכונים": (
         "Check for updates",
@@ -473,9 +473,9 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
         "No version found. Check the repository name and that it has a Release.",
         "Версия не найдена. Проверьте имя репозитория и что в нём есть Release.",
     ),
-    "בגרסה {version} אין קובץ התקנה AltEx-Setup": (
-        "Version {version} has no AltEx-Setup installer",
-        "В версии {version} нет установщика AltEx-Setup",
+    "בגרסה {version} אין קובץ התקנה AltExFlood-Setup": (
+        "Version {version} has no AltExFlood-Setup installer",
+        "В версии {version} нет установщика AltExFlood-Setup",
     ),
     "קישור הורדה לא מוכר": (
         "Unknown download link",
