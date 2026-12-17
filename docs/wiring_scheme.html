@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Схема подключения: этаж и здание</title>
+<meta name="claude:search" content="Монтажная схема системы обнаружения протечек: узел одного этажа на Raspberry Pi Pico с модулем MAX3485, понижайкой MP1584, защитой шины и четырьмя датчиками, и схема всего здания из трёх шин RS-485 на 70 этажей. Таблицы проводов, комплектующих и правила прокладки шины.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f0d);--ink:light-dark(#0b0b10,#e8f1ec);--mut:light-dark(#555,#a9b8b0);--line:light-dark(#e3e3e3,#24312b);--mist:light-dark(#eafaf2,#10241a);--acc:#00a862}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:28px 20px}.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 46px/1.05 'Space Grotesk',Inter,sans-serif;margin:0 0 14px}
+h2{font:700 28px/1.1 'Space Grotesk',Inter,sans-serif;margin:0 0 12px}
+h3{font:700 18px/1.2 'Space Grotesk',Inter,sans-serif;margin:18px 0 8px}
+p{margin:0 0 10px;max-width:72ch}.lead{font-size:18px;color:var(--mut)}
+.hero{background:var(--acc);color:#fff}.hero .lead{color:#eafff4}
+.mist{background:var(--mist)}
+figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;overflow-x:auto}
+figure svg{display:block;width:100%;min-width:760px;height:auto}
+figcaption{font-size:14px;color:#555;padding:6px 6px 2px}
+svg text{font-family:Inter,system-ui,sans-serif}
+.t{font-size:13px;fill:#222}.s{font-size:12px;fill:#333}.b{font-size:14px;font-weight:700;fill:#111}
+.h{font-size:14px;font-weight:700;fill:#111}.w{font-size:12px;fill:#fff}.wb{font-size:14px;font-weight:700;fill:#fff}
+.blk{fill:#fff;stroke:#222;stroke-width:2}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:13px}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr{break-inside:avoid}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin-top:6px}
+.figs b{display:block;font:700 34px/1.05 'Space Grotesk',Inter,sans-serif;color:var(--acc)}
+.figs span{font-size:14px;color:var(--mut)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px}
+ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:7px}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:14px}
+pre{background:var(--mist);padding:12px 14px;border-radius:10px;overflow-x:auto;margin:6px 0}
+.warn{border-left:4px solid #d62828;padding:6px 14px;margin:10px 0}
+@page{size:A4;margin:10mm}
+@media print{body{font-size:12px}.band{padding:8px 0}.hero{padding:14px 16px;border-radius:10px}.pb{break-before:page}figure,.cols>div{break-inside:avoid}figure{padding:4px}figure svg{min-width:0}h1{font-size:30px}h2{font-size:22px}h3{margin-top:10px}.lead{font-size:13px}table{font-size:11px}th,td{padding:3px 6px}.figs b{font-size:24px}pre{font-size:11px}li{margin-bottom:3px}}
+@media(max-width:600px){h1{font-size:34px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band hero"><div class="wrap">
+<h1>Схема подключения: этаж и всё здание</h1>
+<p class="lead">Каждый из 70 этажей — одинаковый узел. Этажи соединены цепочкой одним кабелем (4 жилы + экран): по паре A/B идут данные, по +24 В/GND — питание. Три шины независимы друг от друга, сопротивление 120 Ом ставится только на двух концах каждой шины.</p>
+<p class="lead">Отличия от стола: MAX3485 вместо MAX485, на каждом датчике 1 МОм и 100 нФ, 24 В вместо 12 В, защита шины (предохранитель, TVS-диоды), изолированные адаптеры E810-U15H вместо Pico №2.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Узел одного этажа</h2>
+<figure><svg viewBox="0 0 1200 580" role="img" aria-label="Узел этажа: шина проходит от клеммника X1 к X2, от неё питаются понижайка MP1584 через предохранитель и модуль MAX3485, который соединён с Pico; к Pico подключены четыре датчика, каждый с резистором 1 МОм к 3,3 В и конденсатором 100 нФ на землю.">
+<defs><g id="g" stroke="#111" stroke-width="2" fill="none"><path d="M0 0v6M-8 6h16M-5 10h10M-2 14h4"/></g>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#333"/></marker></defs>
+<rect x="20" y="50" width="130" height="140" rx="8" class="blk"/>
+<rect x="1050" y="50" width="130" height="140" rx="8" class="blk"/>
+<text x="85" y="38" class="h" text-anchor="middle">X1 · кабель снизу</text>
+<text x="1115" y="38" class="h" text-anchor="middle">X2 · кабель наверх</text>
+<polyline points="150,70 1050,70" fill="none" stroke="#e07a00" stroke-width="3" />
+<text x="136" y="74" class="t" text-anchor="end" fill="#e07a00">A</text>
+<text x="1064" y="74" class="t" text-anchor="start" fill="#e07a00">A</text>
+<circle cx="150" cy="70" r="5" fill="#fff" stroke="#e07a00" stroke-width="2"/>
+<circle cx="1050" cy="70" r="5" fill="#fff" stroke="#e07a00" stroke-width="2"/>
+<polyline points="150,95 1050,95" fill="none" stroke="#1f5fd1" stroke-width="3" />
+<text x="136" y="99" class="t" text-anchor="end" fill="#1f5fd1">B</text>
+<text x="1064" y="99" class="t" text-anchor="start" fill="#1f5fd1">B</text>
+<circle cx="150" cy="95" r="5" fill="#fff" stroke="#1f5fd1" stroke-width="2"/>
+<circle cx="1050" cy="95" r="5" fill="#fff" stroke="#1f5fd1" stroke-width="2"/>
+<polyline points="150,120 1050,120" fill="none" stroke="#d62828" stroke-width="3" />
+<text x="136" y="124" class="t" text-anchor="end" fill="#d62828">+24 В</text>
+<text x="1064" y="124" class="t" text-anchor="start" fill="#d62828">+24 В</text>
+<circle cx="150" cy="120" r="5" fill="#fff" stroke="#d62828" stroke-width="2"/>
+<circle cx="1050" cy="120" r="5" fill="#fff" stroke="#d62828" stroke-width="2"/>
+<polyline points="150,145 1050,145" fill="none" stroke="#111" stroke-width="3" />
+<text x="136" y="149" class="t" text-anchor="end" fill="#111">GND</text>
+<text x="1064" y="149" class="t" text-anchor="start" fill="#111">GND</text>
+<circle cx="150" cy="145" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
+<circle cx="1050" cy="145" r="5" fill="#fff" stroke="#111" stroke-width="2"/>
+<polyline points="150,170 1050,170" fill="none" stroke="#8a8a8a" stroke-width="3" stroke-dasharray="7 5"/>
+<text x="136" y="174" class="t" text-anchor="end" fill="#666">экран</text>
+<text x="1064" y="174" class="t" text-anchor="start" fill="#666">экран</text>
+<circle cx="150" cy="170" r="5" fill="#fff" stroke="#8a8a8a" stroke-width="2"/>
+<circle cx="1050" cy="170" r="5" fill="#fff" stroke="#8a8a8a" stroke-width="2"/>
+<text x="760" y="186" class="s" text-anchor="middle" fill="#666">экран только проходит насквозь, к GND узла не подключается</text>
+<circle cx="170" cy="120" r="4" fill="#d62828"/>
+<polyline points="170,120 170,230" fill="none" stroke="#d62828" stroke-width="2" />
+<rect x="158" y="230" width="24" height="46" rx="4" fill="#fff" stroke="#d62828" stroke-width="2"/>
+<text x="150" y="248" class="b" text-anchor="end">F1</text>
+<text x="150" y="264" class="s" text-anchor="end">0,2 А</text>
+<polyline points="170,276 170,440" fill="none" stroke="#d62828" stroke-width="2" />
+<circle cx="170" cy="330" r="4" fill="#d62828"/>
+<polyline points="170,330 90,330 90,350" fill="none" stroke="#d62828" stroke-width="2" />
+<rect x="76" y="350" width="28" height="36" rx="4" fill="#fff" stroke="#333" stroke-width="2"/>
+<path d="M82 374h16l-8-12z" fill="#333"/><path d="M81 362h18" stroke="#333" stroke-width="3"/>
+<text x="70" y="366" class="b" text-anchor="end">D1</text>
+<text x="70" y="382" class="s" text-anchor="end">P6KE30A</text>
+<polyline points="90,386 90,394" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="90" y="394"/>
+<rect x="130" y="440" width="210" height="100" rx="8" class="blk"/>
+<text x="235" y="484" class="b" text-anchor="middle">MP1584</text>
+<text x="235" y="502" class="s" text-anchor="middle">24 → 5,0 В</text>
+<text x="178" y="456" class="s" text-anchor="start">IN+</text>
+<text x="158" y="532" class="s" text-anchor="start">IN−</text>
+<polyline points="150,540 150,548" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="150" y="548"/>
+<text x="332" y="474" class="s" text-anchor="end">OUT+</text>
+<text x="332" y="514" class="s" text-anchor="end">OUT−</text>
+<polyline points="340,470 660,470" fill="none" stroke="#c2410c" stroke-width="2" />
+<polyline points="340,510 660,510" fill="none" stroke="#111" stroke-width="2" />
+<text x="500" y="462" class="s" text-anchor="middle" fill="#c2410c">5 В</text>
+<text x="500" y="502" class="s" text-anchor="middle">GND</text>
+<rect x="230" y="215" width="100" height="44" rx="6" class="blk"/>
+<text x="280" y="234" class="b" text-anchor="middle">D2 SM712</text>
+<text x="280" y="250" class="s" text-anchor="middle">A, B → GND</text>
+<polyline points="250,215 250,70" fill="none" stroke="#e07a00" stroke-width="2" />
+<circle cx="250" cy="70" r="4" fill="#e07a00"/>
+<polyline points="300,215 300,95" fill="none" stroke="#1f5fd1" stroke-width="2" />
+<circle cx="300" cy="95" r="4" fill="#1f5fd1"/>
+<polyline points="280,259 280,268" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="280" y="268"/>
+<rect x="400" y="215" width="180" height="190" rx="8" class="blk"/>
+<polyline points="430,215 430,70" fill="none" stroke="#e07a00" stroke-width="2" />
+<circle cx="430" cy="70" r="4" fill="#e07a00"/>
+<polyline points="470,215 470,95" fill="none" stroke="#1f5fd1" stroke-width="2" />
+<circle cx="470" cy="95" r="4" fill="#1f5fd1"/>
+<polyline points="520,215 520,145" fill="none" stroke="#111" stroke-width="2" />
+<circle cx="520" cy="145" r="4" fill="#111"/>
+<text x="430" y="234" class="s" text-anchor="middle">A</text>
+<text x="470" y="234" class="s" text-anchor="middle">B</text>
+<text x="520" y="234" class="s" text-anchor="middle">GND</text>
+<text x="412" y="268" class="b" text-anchor="start">MAX3485</text>
+<text x="412" y="304" class="s" text-anchor="start">R «121» 120 Ом:</text>
+<text x="412" y="320" class="s" text-anchor="start">оставить только</text>
+<text x="412" y="336" class="s" text-anchor="start">на конце шины</text>
+<text x="570" y="254" class="s" text-anchor="end">VCC</text>
+<polyline points="580,250 660,250" fill="none" stroke="#7b3fe4" stroke-width="2" />
+<text x="670" y="254" class="w" text-anchor="start">36 · 3V3</text>
+<text x="570" y="289" class="s" text-anchor="end">TXD</text>
+<polyline points="660,285 582,285" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="670" y="289" class="w" text-anchor="start">1 · GP0 TX</text>
+<text x="570" y="324" class="s" text-anchor="end">RXD</text>
+<polyline points="580,320 658,320" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="670" y="324" class="w" text-anchor="start">2 · GP1 RX</text>
+<text x="570" y="359" class="s" text-anchor="end">EN</text>
+<polyline points="660,355 582,355" fill="none" stroke="#333" stroke-width="2" marker-end="url(#ar)"/>
+<text x="670" y="359" class="w" text-anchor="start">4 · GP2</text>
+<text x="570" y="389" class="s" text-anchor="end">GND</text>
+<polyline points="580,385 660,385" fill="none" stroke="#111" stroke-width="2" />
+<text x="670" y="389" class="w" text-anchor="start">3 · GND</text>
+<rect x="660" y="215" width="170" height="345" rx="10" fill="#0f6b45"/>
+<text x="745" y="205" class="b" text-anchor="middle">Raspberry Pi Pico</text>
+<text x="670" y="254" class="w" text-anchor="start">36 · 3V3</text>
+<text x="670" y="289" class="w" text-anchor="start">1 · GP0 TX</text>
+<text x="670" y="324" class="w" text-anchor="start">2 · GP1 RX</text>
+<text x="670" y="359" class="w" text-anchor="start">4 · GP2</text>
+<text x="670" y="389" class="w" text-anchor="start">3 · GND</text>
+<text x="670" y="474" class="w" text-anchor="start">39 · VSYS</text>
+<text x="670" y="514" class="w" text-anchor="start">38 · GND</text>
+<text x="820" y="274" class="w" text-anchor="end">GP21 · 27</text>
+<polyline points="830,270 1023,270" fill="none" stroke="#333" stroke-width="2" />
+<circle cx="880" cy="270" r="4" fill="#333"/>
+<polyline points="880,270 880,248 895,248" fill="none" stroke="#333" stroke-width="2" />
+<rect x="895" y="242" width="50" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="945,248 956,248" fill="none" stroke="#7b3fe4" stroke-width="2" />
+<text x="960" y="252" class="s" text-anchor="start" fill="#7b3fe4">3V3</text>
+<text x="920" y="237" class="s" text-anchor="middle">1 МОм</text>
+<polyline points="880,270 880,292 902,292" fill="none" stroke="#333" stroke-width="2" />
+<path d="M902 283v18M909 283v18" stroke="#333" stroke-width="3"/>
+<polyline points="909,292 922,292" fill="none" stroke="#333" stroke-width="2" />
+<use href="#g" x="922" y="292"/>
+<text x="938" y="300" class="s" text-anchor="start">100 нФ</text>
+<rect x="1010" y="258" width="36" height="44" rx="4" class="blk"/>
+<circle cx="1028" cy="270" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="1028" cy="290" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="1023,290 998,290" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="998" y="290"/>
+<polyline points="1033,270 1090,270" fill="none" stroke="#333" stroke-width="2" />
+<polyline points="1033,290 1090,290" fill="none" stroke="#111" stroke-width="2" />
+<rect x="1090" y="264" width="70" height="32" rx="10" fill="#e4e4e4" stroke="#333" stroke-width="2"/>
+<text x="1125" y="284" class="s" text-anchor="middle">щуп</text>
+<text x="1090" y="256" class="b" text-anchor="start">Датчик 1</text>
+<text x="820" y="354" class="w" text-anchor="end">GP22 · 29</text>
+<polyline points="830,350 1023,350" fill="none" stroke="#333" stroke-width="2" />
+<circle cx="880" cy="350" r="4" fill="#333"/>
+<polyline points="880,350 880,328 895,328" fill="none" stroke="#333" stroke-width="2" />
+<rect x="895" y="322" width="50" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="945,328 956,328" fill="none" stroke="#7b3fe4" stroke-width="2" />
+<text x="960" y="332" class="s" text-anchor="start" fill="#7b3fe4">3V3</text>
+<text x="920" y="317" class="s" text-anchor="middle">1 МОм</text>
+<polyline points="880,350 880,372 902,372" fill="none" stroke="#333" stroke-width="2" />
+<path d="M902 363v18M909 363v18" stroke="#333" stroke-width="3"/>
+<polyline points="909,372 922,372" fill="none" stroke="#333" stroke-width="2" />
+<use href="#g" x="922" y="372"/>
+<text x="938" y="380" class="s" text-anchor="start">100 нФ</text>
+<rect x="1010" y="338" width="36" height="44" rx="4" class="blk"/>
+<circle cx="1028" cy="350" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="1028" cy="370" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="1023,370 998,370" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="998" y="370"/>
+<polyline points="1033,350 1090,350" fill="none" stroke="#333" stroke-width="2" />
+<polyline points="1033,370 1090,370" fill="none" stroke="#111" stroke-width="2" />
+<rect x="1090" y="344" width="70" height="32" rx="10" fill="#e4e4e4" stroke="#333" stroke-width="2"/>
+<text x="1125" y="364" class="s" text-anchor="middle">щуп</text>
+<text x="1090" y="336" class="b" text-anchor="start">Датчик 2</text>
+<text x="820" y="434" class="w" text-anchor="end">GP20 · 26</text>
+<polyline points="830,430 1023,430" fill="none" stroke="#333" stroke-width="2" />
+<circle cx="880" cy="430" r="4" fill="#333"/>
+<polyline points="880,430 880,408 895,408" fill="none" stroke="#333" stroke-width="2" />
+<rect x="895" y="402" width="50" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="945,408 956,408" fill="none" stroke="#7b3fe4" stroke-width="2" />
+<text x="960" y="412" class="s" text-anchor="start" fill="#7b3fe4">3V3</text>
+<text x="920" y="397" class="s" text-anchor="middle">1 МОм</text>
+<polyline points="880,430 880,452 902,452" fill="none" stroke="#333" stroke-width="2" />
+<path d="M902 443v18M909 443v18" stroke="#333" stroke-width="3"/>
+<polyline points="909,452 922,452" fill="none" stroke="#333" stroke-width="2" />
+<use href="#g" x="922" y="452"/>
+<text x="938" y="460" class="s" text-anchor="start">100 нФ</text>
+<rect x="1010" y="418" width="36" height="44" rx="4" class="blk"/>
+<circle cx="1028" cy="430" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="1028" cy="450" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="1023,450 998,450" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="998" y="450"/>
+<polyline points="1033,430 1090,430" fill="none" stroke="#333" stroke-width="2" />
+<polyline points="1033,450 1090,450" fill="none" stroke="#111" stroke-width="2" />
+<rect x="1090" y="424" width="70" height="32" rx="10" fill="#e4e4e4" stroke="#333" stroke-width="2"/>
+<text x="1125" y="444" class="s" text-anchor="middle">щуп</text>
+<text x="1090" y="416" class="b" text-anchor="start">Датчик 3</text>
+<text x="820" y="514" class="w" text-anchor="end">GP19 · 25</text>
+<polyline points="830,510 1023,510" fill="none" stroke="#333" stroke-width="2" />
+<circle cx="880" cy="510" r="4" fill="#333"/>
+<polyline points="880,510 880,488 895,488" fill="none" stroke="#333" stroke-width="2" />
+<rect x="895" y="482" width="50" height="12" rx="2" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="945,488 956,488" fill="none" stroke="#7b3fe4" stroke-width="2" />
+<text x="960" y="492" class="s" text-anchor="start" fill="#7b3fe4">3V3</text>
+<text x="920" y="477" class="s" text-anchor="middle">1 МОм</text>
+<polyline points="880,510 880,532 902,532" fill="none" stroke="#333" stroke-width="2" />
+<path d="M902 523v18M909 523v18" stroke="#333" stroke-width="3"/>
+<polyline points="909,532 922,532" fill="none" stroke="#333" stroke-width="2" />
+<use href="#g" x="922" y="532"/>
+<text x="938" y="540" class="s" text-anchor="start">100 нФ</text>
+<rect x="1010" y="498" width="36" height="44" rx="4" class="blk"/>
+<circle cx="1028" cy="510" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<circle cx="1028" cy="530" r="5" fill="#fff" stroke="#333" stroke-width="2"/>
+<polyline points="1023,530 998,530" fill="none" stroke="#111" stroke-width="2" />
+<use href="#g" x="998" y="530"/>
+<polyline points="1033,510 1090,510" fill="none" stroke="#333" stroke-width="2" />
+<polyline points="1033,530 1090,530" fill="none" stroke="#111" stroke-width="2" />
+<rect x="1090" y="504" width="70" height="32" rx="10" fill="#e4e4e4" stroke="#333" stroke-width="2"/>
+<text x="1125" y="524" class="s" text-anchor="middle">щуп</text>
+<text x="1090" y="496" class="b" text-anchor="start">Датчик 4</text>
+</svg><figcaption>Кабель шины заходит в X1 и без разрыва выходит из X2 на следующий этаж. Все значки ⏚ — это жила GND шины. Стрелки показывают направление сигнала.</figcaption></figure>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h3>Провода узла</h3>
+<table class="stack"><thead><tr><th>Откуда</th><th>Куда</th><th>Примечание</th></tr></thead><tbody>
+<tr><td>X1: A, B, +24 В, GND, экран</td><td>X2: те же клеммы</td><td>насквозь, кабель не разрывать</td></tr>
+<tr><td>+24 В</td><td>F1 → MP1584 IN+</td><td>D1 после F1 на GND, полоской к +24 В</td></tr>
+<tr><td>GND шины</td><td>MP1584 IN−</td><td></td></tr>
+<tr><td>MP1584 OUT+</td><td>VSYS, пин 39</td><td>сначала выставить 5,0 В без Pico</td></tr>
+<tr><td>MP1584 OUT−</td><td>GND, пин 38</td><td></td></tr>
+<tr><td>MAX3485 VCC</td><td>3V3, пин 36</td><td>только 3,3 В</td></tr>
+<tr><td>MAX3485 GND</td><td>GND, пин 3</td><td></td></tr>
+<tr><td>MAX3485 TXD</td><td>GP0, пин 1</td><td>нет связи — поменять TXD и RXD местами</td></tr>
+<tr><td>MAX3485 RXD</td><td>GP1, пин 2</td><td></td></tr>
+<tr><td>MAX3485 EN</td><td>GP2, пин 4</td><td>DE и RE уже внутри модуля</td></tr>
+<tr><td>MAX3485 A, B, GND</td><td>A, B, GND шины</td><td>D2 SM712 с A и B на GND</td></tr>
+<tr><td>Датчик 1 / 2 / 3 / 4</td><td>GP21 пин 27 / GP22 пин 29 / GP20 пин 26 / GP19 пин 25</td><td>на каждом 1 МОм к 3V3 и 100 нФ на GND; второй провод щупа — GND</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>Прошивка каждого узла</h3>
+<p>Файл <code>firmware/node/config.py</code>, меняется только номер этажа:</p>
+<pre>ADDRESS = 17          # номер этажа, 1–70
+SENSOR_MASK = 0b1111  # подключены все 4 датчика
+PULL_UP = False       # стоит внешний 1 МОм
+WATCHDOG = True       # в здании — всегда True</pre>
+<h3>На что смотреть при пайке</h3>
+<ul>
+<li>Понижайку MP1584 настроить на 5,0 В <b>до</b> подключения Pico. Вход MP1584 — максимум 28 В, блок питания выше 24 В не поднимать.</li>
+<li>Модуль MAX3485 питать только от 3,3 В (пин 36), не от 5 В.</li>
+<li>Резистор «121» на модуле (120 Ом) снять на всех этажах, кроме последнего этажа шины: 23, 46 и 70. На этаже 1 тоже оставить.</li>
+<li>Если на модуле есть подтяжки A/B (резисторы «103» или «472» у клемм A и B), снять их: подтяжки нужны только в одной точке шины — у адаптера.</li>
+<li>Экран кабеля в узле соединяется только между X1 и X2, к GND Pico его не подключать.</li>
+</ul>
+</div></div>
+</div></section>
+
+<section class="band mist pb"><div class="wrap">
+<h2>Всё здание: 3 шины, 70 этажей</h2>
+<figure><svg viewBox="0 0 1200 900" role="img" aria-label="Три шины RS-485 от диспетчерской на 4 этаже: шина 1 проходит через диспетчерскую и обслуживает этажи 1–23, шины 2 и 3 идут транзитом вверх и обслуживают этажи 24–46 и 47–70. Сопротивления 120 Ом стоят только на концах каждой шины.">
+<rect x="0" y="592.5" width="1200" height="253" fill="#eafaf2"/>
+<rect x="0" y="339.5" width="1200" height="253" fill="#eef3ff"/>
+<rect x="0" y="75.5" width="1200" height="264" fill="#fff4e3"/>
+<line x1="56" y1="840" x2="1195" y2="840" stroke="#0001" stroke-width="1"/>
+<text x="48" y="844" class="s" text-anchor="end" fill="#666">1</text>
+<line x1="56" y1="796" x2="1195" y2="796" stroke="#0001" stroke-width="1"/>
+<text x="48" y="800" class="s" text-anchor="end" fill="#666">5</text>
+<line x1="56" y1="741" x2="1195" y2="741" stroke="#0001" stroke-width="1"/>
+<text x="48" y="745" class="s" text-anchor="end" fill="#666">10</text>
+<line x1="56" y1="686" x2="1195" y2="686" stroke="#0001" stroke-width="1"/>
+<text x="48" y="690" class="s" text-anchor="end" fill="#666">15</text>
+<line x1="56" y1="631" x2="1195" y2="631" stroke="#0001" stroke-width="1"/>
+<text x="48" y="635" class="s" text-anchor="end" fill="#666">20</text>
+<line x1="56" y1="576" x2="1195" y2="576" stroke="#0001" stroke-width="1"/>
+<text x="48" y="580" class="s" text-anchor="end" fill="#666">25</text>
+<line x1="56" y1="521" x2="1195" y2="521" stroke="#0001" stroke-width="1"/>
+<text x="48" y="525" class="s" text-anchor="end" fill="#666">30</text>
+<line x1="56" y1="466" x2="1195" y2="466" stroke="#0001" stroke-width="1"/>
+<text x="48" y="470" class="s" text-anchor="end" fill="#666">35</text>
+<line x1="56" y1="411" x2="1195" y2="411" stroke="#0001" stroke-width="1"/>
+<text x="48" y="415" class="s" text-anchor="end" fill="#666">40</text>
+<line x1="56" y1="356" x2="1195" y2="356" stroke="#0001" stroke-width="1"/>
+<text x="48" y="360" class="s" text-anchor="end" fill="#666">45</text>
+<line x1="56" y1="301" x2="1195" y2="301" stroke="#0001" stroke-width="1"/>
+<text x="48" y="305" class="s" text-anchor="end" fill="#666">50</text>
+<line x1="56" y1="246" x2="1195" y2="246" stroke="#0001" stroke-width="1"/>
+<text x="48" y="250" class="s" text-anchor="end" fill="#666">55</text>
+<line x1="56" y1="191" x2="1195" y2="191" stroke="#0001" stroke-width="1"/>
+<text x="48" y="195" class="s" text-anchor="end" fill="#666">60</text>
+<line x1="56" y1="136" x2="1195" y2="136" stroke="#0001" stroke-width="1"/>
+<text x="48" y="140" class="s" text-anchor="end" fill="#666">65</text>
+<line x1="56" y1="81" x2="1195" y2="81" stroke="#0001" stroke-width="1"/>
+<text x="48" y="85" class="s" text-anchor="end" fill="#666">70</text>
+<text x="48" y="62" class="s" text-anchor="end" fill="#666">этаж</text>
+<polyline points="180,840 180,598" fill="none" stroke="#333" stroke-width="3" />
+<polyline points="500,799 620,799 620,587" fill="none" stroke="#9a9a9a" stroke-width="3" stroke-dasharray="8 5"/>
+<polyline points="620,587 620,345" fill="none" stroke="#333" stroke-width="3" />
+<polyline points="500,815 760,815 760,334" fill="none" stroke="#9a9a9a" stroke-width="3" stroke-dasharray="8 5"/>
+<polyline points="760,334 760,81" fill="none" stroke="#333" stroke-width="3" />
+<polyline points="250,807 180,807" fill="none" stroke="#333" stroke-width="3" />
+<circle cx="180" cy="807" r="4" fill="#333"/>
+<rect x="175" y="836" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="825" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="814" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="803" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="792" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="781" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="770" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="759" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="748" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="737" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="726" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="715" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="704" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="693" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="682" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="671" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="660" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="649" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="638" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="627" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="616" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="605" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="175" y="594" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="583" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="572" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="561" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="550" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="539" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="528" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="517" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="506" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="495" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="484" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="473" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="462" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="451" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="440" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="429" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="418" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="407" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="396" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="385" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="374" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="363" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="352" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="615" y="341" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="330" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="319" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="308" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="297" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="286" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="275" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="264" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="253" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="242" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="231" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="220" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="209" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="198" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="187" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="176" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="165" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="154" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="143" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="132" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="121" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="110" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="99" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="88" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="755" y="77" width="10" height="8" rx="2" fill="#00a862"/>
+<rect x="171" y="849" width="18" height="6" rx="2" fill="#d62828"/><text x="194" y="856" class="s" text-anchor="start" fill="#d62828">120 Ом</text>
+<rect x="171" y="583" width="18" height="6" rx="2" fill="#d62828"/><text x="194" y="590" class="s" text-anchor="start" fill="#d62828">120 Ом</text>
+<rect x="611" y="330" width="18" height="6" rx="2" fill="#d62828"/><text x="634" y="337" class="s" text-anchor="start" fill="#d62828">120 Ом</text>
+<rect x="751" y="66" width="18" height="6" rx="2" fill="#d62828"/><text x="774" y="73" class="s" text-anchor="start" fill="#d62828">120 Ом</text>
+<text x="194" y="568" class="b" text-anchor="start">шина 1</text>
+<text x="634" y="315" class="b" text-anchor="start">шина 2</text>
+<text x="774" y="51" class="b" text-anchor="start">шина 3</text>
+<text x="608" y="693.0" class="s" text-anchor="end" fill="#666">транзит без узлов ≈ 70 м</text>
+<text x="772" y="614.5" class="s" text-anchor="start" fill="#666">транзит ≈ 150 м</text>
+<rect x="250" y="720" width="250" height="150" rx="10" fill="#0b0b10"/>
+<text x="262" y="744" class="wb" text-anchor="start">Диспетчерская, этаж 4</text>
+<text x="262" y="766" class="w" text-anchor="start">компьютер AltEx, 3 × USB</text>
+<text x="262" y="786" class="w" text-anchor="start">3 × адаптер E810-U15H</text>
+<text x="262" y="806" class="w" text-anchor="start">3 × блок 24 В 1 А + ИБП</text>
+<text x="262" y="826" class="w" text-anchor="start">120 Ом в адаптерах 2 и 3</text>
+<text x="262" y="846" class="w" text-anchor="start">экран ⏚ только здесь</text>
+<text x="48" y="884" class="s" text-anchor="start" fill="#555">Зелёный квадрат — узел этажа (адрес = номер этажа). Сплошная линия — участок с узлами, пунктир — транзит.</text>
+<text x="870" y="693" class="b" text-anchor="start">Шина 1 · этажи 1–23</text>
+<text x="870" y="712" class="t" text-anchor="start">23 узла, кабель ≈ 80 м</text>
+<text x="870" y="731" class="t" text-anchor="start">120 Ом на этажах 1 и 23</text>
+<text x="870" y="750" class="t" text-anchor="start">адаптер в середине: его 120 Ом выкл.</text>
+<text x="870" y="440" class="b" text-anchor="start">Шина 2 · этажи 24–46</text>
+<text x="870" y="459" class="t" text-anchor="start">23 узла, ≈ 70 м + 80 м</text>
+<text x="870" y="478" class="t" text-anchor="start">120 Ом: адаптер и этаж 46</text>
+<text x="870" y="187" class="b" text-anchor="start">Шина 3 · этажи 47–70</text>
+<text x="870" y="206" class="t" text-anchor="start">24 узла, ≈ 150 м + 85 м</text>
+<text x="870" y="225" class="t" text-anchor="start">120 Ом: адаптер и этаж 70</text>
+</svg><figcaption>Высота этажа принята 3,5 м, длины кабеля примерные. Шина 1 проходит через диспетчерскую: этажи 1–3 ниже, этажи 4–23 выше.</figcaption></figure>
+
+<div class="cols" style="margin-top:22px">
+<div>
+<h3>Правила шины</h3>
+<ol>
+<li><b>Только цепочка.</b> Кабель заходит в узел и выходит из него, никаких ответвлений и «звёзд».</li>
+<li><b>120 Ом — на двух концах каждой шины.</b> Шина 1: этажи 1 и 23 (адаптер стоит в середине, его 120 Ом выключить). Шина 2: адаптер и этаж 46. Шина 3: адаптер и этаж 70.</li>
+<li><b>Подтяжки A/B — в одной точке:</b> у адаптера. Если в адаптере их нет — оставить на модуле ближайшего узла.</li>
+<li><b>GND шины</b> — общая жила для адаптера и всех узлов. Клемму GND изолированного адаптера подключить к ней.</li>
+<li><b>Экран</b> заземлить только в диспетчерской, на этажах соединять насквозь.</li>
+<li><b>Адрес узла = номер этажа.</b> В AltEx в настройках у каждой шины отметить установленные этажи.</li>
+</ol>
+</div>
+<div>
+<h3>Расчёт</h3>
+<div class="figs">
+<div><b>≈ 0,2 Вт</b><span>узел этажа (Pico + MAX3485)</span></div>
+<div><b>≈ 0,2 А</b><span>ток одной шины при 24 В</span></div>
+<div><b>≈ 2 В</b><span>падение напряжения на самой длинной шине 3</span></div>
+<div><b>24 из 32</b><span>узлов на шину при допустимых 32</span></div>
+<div><b>≈ 470 м</b><span>кабеля на три шины, без запаса</span></div>
+</div>
+<p style="margin-top:14px">На 19200 бод шина RS-485 работает до 1200 м, самая длинная шина 3 — около 235 м. Блок 24 В на 1 А даёт пятикратный запас, его хватит и на будущие реле клапанов.</p>
+<p class="warn">Предлагаю поставить три блока 24 В и ИБП в диспетчерской, рядом с компьютером: питание идёт по тому же кабелю, что и данные. В CLAUDE.md сейчас записано «ИБП внизу».</p>
+</div></div>
+</div></section>
+
+<section class="band pb"><div class="wrap">
+<h2>Комплектующие</h2>
+<div class="cols">
+<div>
+<h3>На один этаж (×70)</h3>
+<table class="stack"><thead><tr><th>Деталь</th><th>На этаж</th><th>×70</th></tr></thead><tbody>
+<tr><td>Raspberry Pi Pico</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>Модуль MAX3485, 3,3 В</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>Понижайка MP1584</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>Резистор 1 МОм, 1/4 Вт</td><td class="n">4</td><td class="n">280</td></tr>
+<tr><td>Конденсатор 100 нФ («104»)</td><td class="n">4</td><td class="n">280</td></tr>
+<tr><td>F1: самовосстанавливающийся предохранитель 0,2 А</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>D1: TVS-диод P6KE30A</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>D2: SM712 (или 2 × P6KE6.8CA для пайки в отверстия)</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>Клеммник 5 контактов (X1, X2)</td><td class="n">2</td><td class="n">140</td></tr>
+<tr><td>Клеммник 2 контакта (датчики)</td><td class="n">4</td><td class="n">280</td></tr>
+<tr><td>Датчик-щуп</td><td class="n">4</td><td class="n">280</td></tr>
+<tr><td>Коробка с гермовводами</td><td class="n">1</td><td class="n">70</td></tr>
+<tr><td>Перфоплата или своя печатная плата</td><td class="n">1</td><td class="n">70</td></tr>
+</tbody></table>
+</div>
+<div>
+<h3>На всё здание</h3>
+<table class="stack"><thead><tr><th>Деталь</th><th>Кол-во</th></tr></thead><tbody>
+<tr><td>Адаптер USB–RS485 CDEBYTE E810-U15H (изолированный)</td><td class="n">3</td></tr>
+<tr><td>Блок питания 24 В 1 А на DIN-рейку</td><td class="n">3</td></tr>
+<tr><td>ИБП для компьютера и блоков питания</td><td class="n">1</td></tr>
+<tr><td>Кабель экранированный 2 × 2 × 0,75 мм² (A/B — одна витая пара, +24 В/GND — другая)</td><td class="n">≈ 550 м</td></tr>
+</tbody></table>
+<h3>Порядок</h3>
+<ol>
+<li>Собрать 2–3 узла и проверить их на столе на катушке кабеля 50–100 м с адаптером E810.</li>
+<li>Смонтировать шину 1 (этажи 1–23), проверить в AltEx каждый этаж и каждый датчик водой.</li>
+<li>Потом шины 2 и 3.</li>
+</ol>
+<p class="warn">Обрыв провода датчика узел видит как «сухо». Если это важно, решить до закупки: резистор на конце провода у датчика и чтение входа через АЦП.</p>
+</div></div>
+</div></section>
+</body></html>
