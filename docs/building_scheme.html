@@ -1,0 +1,242 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Схема системы на 70 этажей</title>
+<meta name="claude:search" content="Схема проводной системы обнаружения протечек на 70 этажей: щиток на два этажа с модулем Modbus на 8 входов, датчики с релейным выходом, три шины RS-485 и питание 12 В с аккумуляторами. Тёмные чертежи этажа и стояка здания, таблица адресов и ведомость оборудования. Похоже на однолинейную схему или монтажный чертёж.">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1114);--ink:light-dark(#111,#eceef0);--mut:light-dark(#555,#a7adb3);--line:light-dark(#e3e3e3,#2a2f35);--panel:#15181c;--note:light-dark(#b8f5d0,#123826);--noteink:light-dark(#0c3b22,#b8f5d0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding:28px max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,44px)/1.05 'Space Grotesk',Inter,sans-serif;margin:0 0 12px}
+h2{font:700 26px/1.15 'Space Grotesk',Inter,sans-serif;margin:0 0 14px}
+p{margin:0 0 10px;max-width:72ch}
+.lead{font-size:18px;color:var(--mut)}
+.note{background:var(--note);color:var(--noteink);padding:14px 18px;border-radius:10px;margin-top:16px;max-width:900px}
+.fig{margin:0;background:var(--panel);border-radius:14px;overflow-x:auto}
+.fig svg{display:block;width:100%;min-width:760px;height:auto}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+figure{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:28px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mut);font-size:13px}
+td.n{text-align:right;white-space:nowrap;font-weight:700}
+ol,ul{margin:0;padding-left:1.3em}li{margin-bottom:8px}
+.big{display:flex;flex-wrap:wrap;gap:12px 36px;margin:18px 0 4px}
+.big b{display:block;font:700 34px/1 'Space Grotesk',Inter,sans-serif}
+.big span{font-size:14px;color:var(--mut)}
+svg text{font-family:Inter,system-ui,sans-serif;fill:#fff}
+.t11{font-size:11px}.t12{font-size:12px}.t13{font-size:13px}.b{font-weight:700}.m{fill:#a7adb3}
+.h{font:700 17px 'Space Grotesk',Inter,sans-serif}
+@page{size:A4;margin:10mm}
+@media print{.band{padding:10px 0}.pb{break-before:page}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band"><div class="wrap">
+<h1>Система на 70 этажей: одна коробка на два этажа</h1>
+<p class="lead">Вместо Pico и пайки — готовый модуль EBYTE ME31-AXXX8000 на 8 входов. К нему 8 датчиков WT202 с реле: 4 со своего этажа и 4 с этажа выше. 36 коробок на трёх шинах RS-485 идут в диспетчерскую на 4 этаже.</p>
+<div class="big">
+<div><b>36</b><span>коробок (модулей)</span></div>
+<div><b>280</b><span>датчиков, по 4 на этаж</span></div>
+<div><b>3</b><span>шины RS-485, по 12 коробок</span></div>
+<div><b>12 В</b><span>питание, 3 блока с аккумулятором</span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Пара этажей: щиток и восемь датчиков</h2>
+<figure>
+<div class="fig">
+<svg viewBox="0 0 1000 560" role="img" aria-label="Этажи 1 и 2: восемь датчиков идут кабелями в щиток на первом этаже, щиток подключён к стояку RS-485 и питания 12 В">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a7adb3"/></marker></defs>
+<!-- этажи -->
+<rect x="16" y="30" width="920" height="210" fill="#1b1f24"/>
+<rect x="16" y="240" width="920" height="24" fill="#2b3139"/>
+<rect x="16" y="264" width="920" height="256" fill="#1b1f24"/>
+<text x="30" y="54" class="h">Этаж 2</text>
+<text x="30" y="290" class="h">Этаж 1</text>
+<text x="30" y="257" class="t11 m">перекрытие</text>
+<line x1="16" y1="240" x2="936" y2="240" stroke="#3a4149" stroke-width="2"/>
+<line x1="16" y1="520" x2="936" y2="520" stroke="#3a4149" stroke-width="2"/>
+<!-- датчики этажа 2 -->
+<g stroke="#c6ff00" stroke-width="2" fill="none">
+<path d="M110,228 V80 H880 V490 H850 V480"/>
+<path d="M230,228 V80"/><path d="M350,228 V80"/><path d="M470,228 V80"/>
+<path d="M110,508 V495 H640 M230,508 V495 M350,508 V495 M470,508 V495 M640,495 H770 V480"/>
+</g>
+<g fill="#4fb3e8">
+<rect x="92" y="228" width="36" height="12" rx="3"/><rect x="212" y="228" width="36" height="12" rx="3"/><rect x="332" y="228" width="36" height="12" rx="3"/><rect x="452" y="228" width="36" height="12" rx="3"/>
+<rect x="92" y="508" width="36" height="12" rx="3"/><rect x="212" y="508" width="36" height="12" rx="3"/><rect x="332" y="508" width="36" height="12" rx="3"/><rect x="452" y="508" width="36" height="12" rx="3"/>
+</g>
+<g class="t12" text-anchor="middle">
+<text x="110" y="218">Д1 → DI5</text><text x="230" y="218">Д2 → DI6</text><text x="350" y="218">Д3 → DI7</text><text x="470" y="218">Д4 → DI8</text>
+<text x="110" y="484">Д1 → DI1</text><text x="230" y="484">Д2 → DI2</text><text x="350" y="484">Д3 → DI3</text><text x="470" y="484">Д4 → DI4</text>
+</g>
+<text x="560" y="72" class="t12" text-anchor="middle">4 кабеля 4×0,5 мм² под потолком</text>
+<text x="500" y="512" class="t12">4 кабеля по плинтусу</text>
+<text x="872" y="256" class="t11 m" text-anchor="end">через перекрытие</text>
+<!-- стояк -->
+<rect x="948" y="16" width="40" height="530" rx="4" fill="#23282f"/>
+<line x1="960" y1="16" x2="960" y2="546" stroke="#00e5a0" stroke-width="3"/>
+<line x1="976" y1="16" x2="976" y2="546" stroke="#ff8f00" stroke-width="3"/>
+<text x="940" y="22" class="t12 b" text-anchor="end">стояк ↑ к щитку этажей 3–4</text>
+<text x="940" y="552" class="t12" text-anchor="end">↓ к диспетчерской</text>
+<text x="866" y="150" class="t12" text-anchor="end" style="fill:#00e5a0">RS-485, витая пара 120 Ом</text>
+<text x="866" y="168" class="t12" text-anchor="end" style="fill:#ff8f00">питание 12 В, 2×1,5 мм²</text>
+<!-- щиток -->
+<rect x="640" y="296" width="290" height="208" rx="8" fill="#262c33" stroke="#4a525c"/>
+<text x="652" y="316" class="t13 b">Щиток этажей 1–2 (DIN-рейка)</text>
+<path d="M976,328 H700 V346" stroke="#ff8f00" stroke-width="2.5" fill="none"/>
+<path d="M960,338 H862 V350" stroke="#00e5a0" stroke-width="2.5" fill="none"/>
+<rect x="652" y="346" width="62" height="134" rx="4" fill="#3a2a14" stroke="#ff8f00"/>
+<text x="683" y="372" class="t11" text-anchor="middle">клеммы</text>
+<text x="683" y="390" class="t11" text-anchor="middle">+12 В</text>
+<text x="683" y="406" class="t11" text-anchor="middle">GND</text>
+<text x="683" y="430" class="t11" text-anchor="middle">предохр.</text>
+<text x="683" y="446" class="t11" text-anchor="middle">1 А</text>
+<path d="M714,364 H726" stroke="#ff8f00" stroke-width="2.5"/>
+<rect x="726" y="346" width="194" height="134" rx="6" fill="#1d5fbf"/>
+<g class="t11" text-anchor="middle"><text x="746" y="362">+V</text><text x="782" y="362">GND</text><text x="850" y="362">A</text><text x="876" y="362">B</text></g>
+<text x="823" y="402" class="t13 b" text-anchor="middle">ME31-AXXX8000</text>
+<text x="823" y="420" class="t12" text-anchor="middle">Modbus адрес 1</text>
+<text x="823" y="452" class="t11 m" text-anchor="middle" style="fill:#cfe0ff">входы DI</text>
+<g class="t11" text-anchor="middle"><text x="740" y="472">1</text><text x="758" y="472">2</text><text x="776" y="472">3</text><text x="794" y="472">4</text><text x="814" y="472">5</text><text x="832" y="472">6</text><text x="850" y="472">7</text><text x="868" y="472">8</text><text x="898" y="472">COM</text></g>
+</svg>
+</div>
+<figcaption>Щиток стоит на нижнем этаже пары. Датчики верхнего этажа приходят в него через перекрытие. Каждый датчик — отдельный кабель на 4 жилы.</figcaption>
+</figure>
+
+<figure style="margin-top:24px">
+<div class="fig">
+<svg viewBox="0 0 1000 210" role="img" aria-label="Один датчик WT202: плюс 12 вольт и GND к клеммам щитка, COM к общему входов модуля, NC к своему входу DI">
+<rect x="40" y="40" width="210" height="120" rx="10" fill="#4fb3e8"/>
+<text x="145" y="70" class="h" text-anchor="middle" style="fill:#0b1726">WT202</text>
+<text x="145" y="90" class="t12" text-anchor="middle" style="fill:#0b1726">датчик с реле</text>
+<g class="t12 b" text-anchor="end" style="fill:#0b1726"><text x="240" y="112">+12 В</text><text x="240" y="128">GND</text><text x="240" y="144">COM</text><text x="240" y="160">NC</text></g>
+<path d="M60,160 V186 H120" stroke="#4fb3e8" stroke-width="2" fill="none"/>
+<rect x="120" y="180" width="40" height="12" rx="3" fill="#7fc8f0"/>
+<text x="170" y="191" class="t11 m">щуп на полу</text>
+<g stroke-width="2.5" fill="none">
+<path d="M250,108 H700" stroke="#ff8f00"/>
+<path d="M250,124 H700" stroke="#8a929b"/>
+<path d="M250,140 H760" stroke="#c6ff00"/>
+<path d="M250,156 H760" stroke="#c6ff00"/>
+</g>
+<rect x="700" y="92" width="44" height="40" rx="4" fill="#3a2a14" stroke="#ff8f00"/>
+<text x="722" y="86" class="t11" text-anchor="middle">клеммы</text>
+<rect x="760" y="128" width="200" height="40" rx="6" fill="#1d5fbf"/>
+<text x="860" y="144" class="t12 b" text-anchor="middle">ME31: COM и DIx</text>
+<text x="860" y="160" class="t11" text-anchor="middle">x = номер датчика</text>
+<g class="t12"><text x="440" y="102">питание датчика</text><text x="440" y="182" style="fill:#c6ff00">«сухой контакт»: сухо — замкнут</text></g>
+<text x="40" y="26" class="t13 b">Подключение одного датчика</text>
+</svg>
+</div>
+<figcaption>Контакт NC замкнут, пока сухо. Вода или обрыв кабеля размыкают его — программа видит тревогу в обоих случаях, поэтому оборванный датчик не останется незамеченным.</figcaption>
+</figure>
+</div></section>
+
+<section class="band pb"><div class="wrap">
+<h2>Здание: три шины от диспетчерской</h2>
+<figure>
+<div class="fig"><svg id="riser" viewBox="0 0 1000 690" role="img" aria-label="Стояк здания: из диспетчерской на 4 этаже три шины RS-485 идут к этажам 1–23, 24–46 и 47–70; на каждой 12 коробок и блок питания 12 В в середине"></svg></div>
+<figcaption>Пунктир — магистраль без коробок: кабель от диспетчерской до начала своей шины. Шина — одна цепочка без ответвлений, по 120 Ом на обоих концах. Высота этажа взята 3,5 м.</figcaption>
+</figure>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+<div>
+<h2>Адреса коробок</h2>
+<p>Адрес Modbus = номер нижнего этажа пары. Так по адресу сразу видно, где коробка.</p>
+<table class="stack"><thead><tr><th>Шина</th><th>Этажи</th><th>Адреса</th><th>Особенность</th></tr></thead><tbody>
+<tr><td>1</td><td>1–23</td><td>1, 3, 5 … 21, 23</td><td>адрес 23 — один этаж, входы DI1–4</td></tr>
+<tr><td>2</td><td>24–46</td><td>24, 26 … 44, 46</td><td>адрес 46 — один этаж, входы DI1–4</td></tr>
+<tr><td>3</td><td>47–70</td><td>47, 49 … 67, 69</td><td>все пары полные</td></tr>
+</tbody></table>
+<div class="note">Вход DI1–4 — датчики Д1–Д4 нижнего этажа, DI5–8 — датчики Д1–Д4 верхнего. Наклейка в каждом щитке: адрес и этажи.</div>
+</div>
+<div>
+<h2>Почему питание 12 В, а не 24 В</h2>
+<p>Модуль работает от 8 до 28 В. Блок 24 В с аккумулятором выдаёт 27,6 В — впритык к пределу. На 12 В запас большой, а Mean Well DRC-100A сразу заряжает аккумулятор и держит систему при отключении света.</p>
+<p>Блок стоит в середине своей шины (этажи 11, 34, 57), кабель питания идёт от него вверх и вниз. Так на крайних коробках падение напряжения меньше 1 В. Нужна розетка 230 В в техническом помещении этих этажей.</p>
+<p>Аккумулятор 12 В 18 А·ч держит шину примерно 4–5 часов (оценка: ~40 Вт на шину, точное потребление модулей и датчиков проверим на столе).</p>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap grid">
+<div>
+<h2>Ведомость на здание</h2>
+<table class="stack"><thead><tr><th>Что</th><th>Кол-во</th><th>Где</th></tr></thead><tbody>
+<tr><td>Модуль EBYTE ME31-AXXX8000</td><td class="n">36 + 4</td><td>щитки, запас</td></tr>
+<tr><td>Датчик WT202, 12 В, реле NO/NC</td><td class="n">280 + 28</td><td>по 4 на этаж, запас</td></tr>
+<tr><td>Щиток с DIN-рейкой, клеммы, предохранитель 1 А</td><td class="n">36</td><td>на нижнем этаже пары</td></tr>
+<tr><td>Mean Well DRC-100A + аккумулятор 12 В 18 А·ч</td><td class="n">3</td><td>этажи 11, 34, 57</td></tr>
+<tr><td>Адаптер USB–RS485 изолированный (CDEBYTE E810-U15H)</td><td class="n">3</td><td>диспетчерская</td></tr>
+<tr><td>Грозозащита линии RS-485</td><td class="n">3</td><td>диспетчерская</td></tr>
+<tr><td>Терминатор 120 Ом</td><td class="n">6</td><td>адаптер и последняя коробка шины</td></tr>
+<tr><td>Компьютер + ИБП</td><td class="n">1</td><td>диспетчерская</td></tr>
+<tr><td>Кабель RS-485, экранированная витая пара 120 Ом</td><td class="n">~570 м</td><td>магистрали и шины, с запасом 20%</td></tr>
+<tr><td>Кабель питания 2×1,5 мм²</td><td class="n">~300 м</td><td>по 80 м на шину + запас</td></tr>
+<tr><td>Кабель к датчикам 4×0,5 мм²</td><td class="n">~4 200 м</td><td>оценка: ~15 м на датчик</td></tr>
+</tbody></table>
+</div>
+<div>
+<h2>Правила монтажа</h2>
+<ol>
+<li>Шина — одна цепочка от коробки к коробке, без «звёзд» и отводов.</li>
+<li>120 Ом только на двух концах шины: у адаптера и в последней коробке (этажи 23, 46, 69).</li>
+<li>Экран RS-485 заземлить в одной точке — в диспетчерской.</li>
+<li>Датчик подключать на контакт NC.</li>
+<li>Перед монтажом каждый модуль и датчик 2–3 дня работает на столе, датчики проверяются водой из-под крана.</li>
+<li>При сдаче — проверка каждого датчика водой и акт.</li>
+</ol>
+<h2 style="margin-top:22px">Что поменять в программе</h2>
+<ul>
+<li>Таблица «адрес + вход → этаж и датчик» вместо «адрес = этаж».</li>
+<li>Логика NC: замкнут — сухо, разомкнут — протечка или обрыв.</li>
+<li>Связь: у модуля нет счётчика работы, «нет связи» — 3 запроса без ответа подряд.</li>
+<li>Скорость: у модуля по умолчанию 9600, выставить 19200 во всех модулях.</li>
+</ul>
+<p style="margin-top:12px;color:var(--mut);font-size:14px">Клеммы модуля (названия COM, порядок DI) уточнить по руководству ME31-AXXX8000, когда придёт.</p>
+</div>
+</div></section>
+
+<script>{
+const s=document.getElementById('riser'),H=8.6,T=34,yf=f=>T+(70-f)*H,yc=f=>yf(f)+H/2;
+const BX=210,BW=230,buses=[
+ {x:350,c:'#4fb3e8',from:1,to:23,psu:11,name:'Шина 1 · этажи 1–23',a:'адреса 1, 3 … 23',len:'≈ 90 м кабеля'},
+ {x:380,c:'#ffb400',from:24,to:46,psu:34,name:'Шина 2 · этажи 24–46',a:'адреса 24, 26 … 46',len:'≈ 150 м кабеля'},
+ {x:410,c:'#ff5fa2',from:47,to:70,psu:57,name:'Шина 3 · этажи 47–70',a:'адреса 47, 49 … 69',len:'≈ 235 м кабеля'}];
+let o=`<rect x="${BX}" y="${yf(70)}" width="${BW}" height="${70*H}" fill="#1b1f24" stroke="#3a4149"/>`;
+for(let f=1;f<=70;f++){o+=`<line x1="${BX}" y1="${yf(f)}" x2="${BX+BW}" y2="${yf(f)}" stroke="#262b31"/>`;if(f==1||f%5==0)o+=`<text x="${BX+8}" y="${yc(f)+4}" class="t11 m">${f}</text>`}
+o+=`<rect x="${BX}" y="${yf(4)}" width="${BW}" height="${H}" fill="#3a4149"/>`;
+// диспетчерская
+o+=`<rect x="14" y="${yc(4)-58}" width="176" height="104" rx="8" fill="#262c33" stroke="#4a525c"/>
+<text x="26" y="${yc(4)-36}" class="t13 b">Диспетчерская, 4 этаж</text>
+<text x="26" y="${yc(4)-18}" class="t12">ПК + ИБП</text>
+<text x="26" y="${yc(4)-2}" class="t12">3 адаптера USB–RS485</text>
+<text x="26" y="${yc(4)+14}" class="t12">грозозащита</text>
+<text x="26" y="${yc(4)+30}" class="t12">120 Ом на каждой шине</text>`;
+buses.forEach((b,i)=>{
+ const y4=yc(4)+(i-1)*2.5;
+ o+=`<path d="M190,${y4} H${b.x}" stroke="${b.c}" stroke-width="2"/>`;
+ o+=`<path d="M${b.x},${y4} V${yc(b.from)}" stroke="${b.c}" stroke-width="2" stroke-dasharray="4 3" fill="none"/>`;
+ o+=`<path d="M${b.x},${yc(b.from)} V${yc(b.to)}" stroke="${b.c}" stroke-width="3"/>`;
+ for(let f=b.from;f<=b.to;f+=2)o+=`<rect x="${b.x-4.5}" y="${yc(f)-4.5}" width="9" height="9" fill="${b.c}" stroke="#15181c"/>`;
+ const last=b.to-((b.to-b.from)%2);
+ o+=`<path d="M${b.x},${yc(last)-5} V${yc(last)-12} H${b.x-14}" stroke="#fff" stroke-width="1.5" fill="none"/><text x="${b.x-17}" y="${yc(last)-8}" class="t11" text-anchor="end">120 Ом</text>`;
+ o+=`<path d="M${BX+50},${yc(b.psu)} H${b.x-5}" stroke="#ff8f00" stroke-width="2"/><rect x="${BX+28}" y="${yc(b.psu)-8}" width="24" height="16" rx="3" fill="#ff8f00"/><text x="${BX+40}" y="${yc(b.psu)+4}" class="t11 b" text-anchor="middle" style="fill:#15181c">БП</text>`;
+ const ym=yc((b.from+b.to)/2);
+ const tx=480,ty=Math.min(Math.max(ym-30,30),600);
+ o+=`<path d="M${b.x+6},${ym} H${tx-10}" stroke="${b.c}" stroke-width="1" stroke-dasharray="2 3"/>`;
+ o+=`<text x="${tx}" y="${ty+24}" class="h" style="fill:${b.c}">${b.name}</text>
+<text x="${tx}" y="${ty+44}" class="t12">12 коробок, ${b.a}</text>
+<text x="${tx}" y="${ty+60}" class="t12">блок 12 В с аккумулятором на ${b.psu} этаже</text>
+<text x="${tx}" y="${ty+76}" class="t12 m">от диспетчерской ${b.len}</text>`;
+});
+o+=`<text x="${BX+BW/2}" y="${yf(70)-10}" class="t12 b" text-anchor="middle">70 этажей</text>`;
+s.innerHTML=o;
+}</script>
+</body></html>
