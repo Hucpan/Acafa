@@ -144,6 +144,15 @@ def telegram_find_chats(token: str) -> tuple[list[tuple[str, str]], str]:
     return list(chats.items()), ""
 
 
+def telegram_bot_name(token: str) -> str:
+    """@имя бота, которому принадлежит токен, или пустая строка: подсказка, кому писать."""
+    try:
+        username = _telegram_call(token, "getMe").get("result", {}).get("username", "")
+    except (urllib.error.URLError, OSError, ValueError):
+        return ""
+    return f"@{username}" if username else ""
+
+
 class Notifier:
     """Очередь уведомлений с отправкой в фоновом потоке."""
 

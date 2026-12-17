@@ -560,18 +560,22 @@ class SettingsWindow:
 
         def run() -> None:
             chats, error = notify.telegram_find_chats(token)
-            self.window.after(0, lambda: self._chats_found(chats, error))
+            bot = "" if chats or error else notify.telegram_bot_name(token)
+            self.window.after(0, lambda: self._chats_found(chats, error, bot))
 
         threading.Thread(target=run, name="telegram-chats", daemon=True).start()
 
-    def _chats_found(self, chats: list[tuple[str, str]], error: str) -> None:
+    def _chats_found(self, chats: list[tuple[str, str]], error: str, bot: str = "") -> None:
         if error:
             messagebox.showerror("AltExFlood", tr("שגיאה: {error}", error=error), parent=self.window)
             return
         if not chats:
-            messagebox.showinfo(
-                "AltExFlood", tr("לא נמצאו צ'אטים. שלחו לבוט הודעה מהטלפון ונסו שוב."), parent=self.window
+            text = (
+                tr("לא נמצאו צ'אטים. הטוקן שייך לבוט {bot} — שלחו הודעה לבוט הזה ונסו שוב.", bot=bot)
+                if bot
+                else tr("לא נמצאו צ'אטים. שלחו לבוט הודעה מהטלפון ונסו שוב.")
             )
+            messagebox.showinfo("AltExFlood", text, parent=self.window)
             return
         known = split_floors(self.chat_ids.get())
         for chat_id, _name in chats:

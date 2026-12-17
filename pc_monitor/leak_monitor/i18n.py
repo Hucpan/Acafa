@@ -501,6 +501,10 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
         "The version has no SHA-256 — not safe to install",
         "У версии нет SHA-256 — устанавливать небезопасно",
     ),
+    "לא נמצאו צ'אטים. הטוקן שייך לבוט {bot} — שלחו הודעה לבוט הזה ונסו שוב.": (
+        "No chats found. The token belongs to the bot {bot} — send a message to that bot and try again.",
+        "Чаты не найдены. Токен принадлежит боту {bot} — напишите именно этому боту и попробуйте снова.",
+    ),
     # ---------- меню поля ввода ----------
     "הדבק": ("Paste", "Вставить"),
     "העתק": ("Copy", "Копировать"),

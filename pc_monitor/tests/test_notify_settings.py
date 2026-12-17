@@ -184,3 +184,20 @@ def test_settings_helpers():
     assert split_floors("1-23, 25 ;27") == ["1-23", "25", "27"]
     assert port_name("COM9 — USB Serial Device (COM9)") == "COM9"
     assert pin_hash("1234") == pin_hash("1234") != pin_hash("4321")
+
+
+def test_bot_name_from_get_me(monkeypatch) -> None:
+    calls = []
+    monkeypatch.setattr(
+        notify, "_telegram_call", lambda token, method: calls.append(method) or {"result": {"username": "x_bot"}}
+    )
+    assert notify.telegram_bot_name("t") == "@x_bot"
+    assert calls == ["getMe"]
+
+
+def test_bot_name_empty_on_network_error(monkeypatch) -> None:
+    def fail(token, method):
+        raise OSError("offline")
+
+    monkeypatch.setattr(notify, "_telegram_call", fail)
+    assert notify.telegram_bot_name("t") == ""
