@@ -151,7 +151,59 @@ TRANSLATIONS: dict[str, tuple[str, str]] = {
     "החיבור לפורט אבד: {error}": ("Port connection lost: {error}", "Связь с портом потеряна: {error}"),
     "החיבור לפורט COM אבד": ("COM port connection lost", "Связь с COM-портом потеряна"),
     "לא ניתן לפתוח את {port}: {error}": ("Cannot open {port}: {error}", "Не удаётся открыть {port}: {error}"),
+    "קומה {floor}: מחובר": ("Floor {floor}: connected", "Этаж {floor}: на связи"),
     "פורט {port} פתוח": ("Port {port} open", "Порт {port} открыт"),
+    "ערוץ {bus}: חסרה כתובת IP של בקר RISCO": (
+        "Channel {bus}: RISCO panel IP address is missing",
+        "Канал {bus}: не указан IP-адрес панели RISCO",
+    ),
+    "ערוץ {bus}, קומה {floor}: צריך 1–{count} אזורים": (
+        "Channel {bus}, floor {floor}: 1–{count} zones needed",
+        "Канал {bus}, этаж {floor}: нужно 1–{count} зон",
+    ),
+    "ערוץ {bus}: אזור {zone} לא קיים": (
+        "Channel {bus}: zone {zone} does not exist",
+        "Канал {bus}: зоны {zone} не существует",
+    ),
+    "ערוץ {bus}: אזור {zone} מופיע פעמיים": (
+        "Channel {bus}: zone {zone} appears twice",
+        "Канал {bus}: зона {zone} указана дважды",
+    ),
+    "ערוץ {bus}: אין אף קומה בטבלת האזורים של RISCO": (
+        "Channel {bus}: the RISCO zone table has no floors",
+        "Канал {bus}: в таблице зон RISCO нет ни одного этажа",
+    ),
+    "ערוץ {bus}: לקומות {floors} אין אזורים של RISCO": (
+        "Channel {bus}: floors {floors} have no RISCO zones",
+        "Канал {bus}: у этажей {floors} нет зон RISCO",
+    ),
+    "לא הוזן קוד גישה לבקר {host}": (
+        "No access code entered for panel {host}",
+        "Не введён код доступа к панели {host}",
+    ),
+    "אין קוד גישה לבקר RISCO": ("No access code for the RISCO panel", "Нет кода доступа к панели RISCO"),
+    "הבקר {host} לא קיבל את קוד הגישה — הקריאה הופסקה": (
+        "Panel {host} rejected the access code — reading stopped",
+        "Панель {host} не приняла код — чтение остановлено",
+    ),
+    "קוד הגישה לבקר RISCO לא התקבל": (
+        "The RISCO panel rejected the access code",
+        "Панель RISCO не приняла код доступа",
+    ),
+    "אין חיבור לבקר {host} ({error})": (
+        "No connection to panel {host} ({error})",
+        "Нет связи с панелью {host} ({error})",
+    ),
+    "אין חיבור לבקר RISCO": ("No connection to the RISCO panel", "Нет связи с панелью RISCO"),
+    "החיבור לבקר {host} אבד ({error})": (
+        "Connection to panel {host} lost ({error})",
+        "Связь с панелью {host} потеряна ({error})",
+    ),
+    "החיבור לבקר RISCO אבד": ("Connection to the RISCO panel lost", "Связь с панелью RISCO потеряна"),
+    "מחובר לבקר {host} (קריאה בלבד)": (
+        "Connected to panel {host} (read only)",
+        "Подключено к панели {host} (только чтение)",
+    ),
     "פונקציה לא חוקית": ("illegal function", "недопустимая функция"),
     "כתובת נתונים לא חוקית": ("illegal data address", "недопустимый адрес данных"),
     "ערך לא חוקי": ("illegal value", "недопустимое значение"),

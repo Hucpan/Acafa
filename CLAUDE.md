@@ -71,6 +71,10 @@
 - Стол проверен 16.12.2026: MicroPython 1.29 на обеих Pico, приёмник = COM9, этаж 1 отвечает, тревога и «התייבש» доходят до программы.
   Заливка файлов: `pc_monitor/.venv/Scripts/mpremote connect COMx cp ... :main.py`.
 
+- `pc_monitor/leak_monitor/risco.py` — чтение зон панелей RISCO по сети (вариант для здания со Skyline),
+  **только чтение**: список разрешённых команд `READ_ONLY_COMMANDS`, неверный код не повторяется.
+  Проверка на месте: `python -m leak_monitor.risco_tool --host IP`. Код — в secrets.dat (`risco_code_<канал>`).
+
 ## Текущий этап
 
 Тест на столе: 1 этаж, 2–4 датчика, детали в пути (модули MAX3485 3,3 В, дешёвый адаптер USB–RS485, DC-гнездо с винтами).

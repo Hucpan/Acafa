@@ -20,6 +20,13 @@ logger = logging.getLogger(__name__)
 SECRETS_FILE = "secrets.dat"
 EMAIL_PASSWORD = "email_password"
 TELEGRAM_TOKEN = "telegram_token"
+
+
+def risco_code_key(bus_id: int) -> str:
+    """Код доступа к панели RISCO канала bus_id."""
+    return f"risco_code_{bus_id}"
+
+
 _CRYPTPROTECT_UI_FORBIDDEN = 0x01
 _CRYPTPROTECT_LOCAL_MACHINE = 0x04  # расшифровать может любой пользователь этого компьютера (служба, дежурный)
 _ENTROPY = b"AltEx-leak-monitor"  # не менять: иначе не прочитаются уже сохранённые секреты

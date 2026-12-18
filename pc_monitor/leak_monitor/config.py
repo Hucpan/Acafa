@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .i18n import msg
+from .models import SENSOR_COUNT
 
 MIN_MODBUS_ADDRESS = 1
 MAX_MODBUS_ADDRESS = 247
@@ -55,6 +56,26 @@ class PlanConfig:
         return ""
 
 
+RISCO_DEFAULT_PORT = 1000
+RISCO_MAX_ZONE = 512  # LightSYS Plus (RP432MP)
+
+
+@dataclass(frozen=True)
+class RiscoConfig:
+    """Охранная панель RISCO вместо шины RS-485: читаем её зоны по сети, только чтение.
+
+    floors: этаж → номера зон панели для датчиков 1–4 (0 — датчика нет).
+    Код доступа хранится не здесь, а в secrets.dat (risco_code_<номер канала>).
+    """
+
+    host: str
+    port: int = RISCO_DEFAULT_PORT
+    floors: tuple[tuple[int, tuple[int, ...]], ...] = ()
+
+    def zones_of(self, floor: int) -> tuple[int, ...]:
+        return dict(self.floors).get(floor, ())
+
+
 @dataclass(frozen=True)
 class BusConfig:
     id: int
@@ -62,6 +83,7 @@ class BusConfig:
     port: str
     zone: tuple[int, ...]  # все этажи, за которые отвечает шина (для отображения)
     installed: tuple[int, ...]  # этажи, где реально стоит узел (их и опрашиваем)
+    risco: RiscoConfig | None = None  # не None — это панель RISCO, а не шина RS-485
 
 
 @dataclass(frozen=True)
@@ -157,18 +179,57 @@ def parse_floors(items: list[int | str]) -> tuple[int, ...]:
     return tuple(sorted(floors))
 
 
+def _parse_risco(bus_id: object, raw: dict) -> RiscoConfig:
+    host = str(raw.get("host", "")).strip()
+    if not host:
+        raise ConfigError(msg("ערוץ {bus}: חסרה כתובת IP של בקר RISCO", bus=bus_id))
+    floors: list[tuple[int, tuple[int, ...]]] = []
+    used: set[int] = set()
+    for key, zones in dict(raw.get("floors", {})).items():
+        (floor,) = parse_floors([str(key)])
+        numbers = tuple(int(zone) for zone in _as_list(zones))
+        if not numbers or len(numbers) > SENSOR_COUNT:
+            raise ConfigError(
+                msg("ערוץ {bus}, קומה {floor}: צריך 1–{count} אזורים", bus=bus_id, floor=floor, count=SENSOR_COUNT)
+            )
+        for zone in numbers:
+            if not 0 <= zone <= RISCO_MAX_ZONE:
+                raise ConfigError(msg("ערוץ {bus}: אזור {zone} לא קיים", bus=bus_id, zone=zone))
+            if zone and zone in used:
+                raise ConfigError(msg("ערוץ {bus}: אזור {zone} מופיע פעמיים", bus=bus_id, zone=zone))
+            used.add(zone)
+        floors.append((floor, numbers))
+    if not floors:
+        raise ConfigError(msg("ערוץ {bus}: אין אף קומה בטבלת האזורים של RISCO", bus=bus_id))
+    return RiscoConfig(host=host, port=int(raw.get("port", RISCO_DEFAULT_PORT)), floors=tuple(sorted(floors)))
+
+
 def _parse_bus(raw: dict) -> BusConfig:
     zone = parse_floors(_as_list(raw["zone"]))
-    installed = parse_floors(_as_list(raw["installed"])) if "installed" in raw else zone
+    risco = _parse_risco(raw["id"], raw["risco"]) if "risco" in raw else None
+    if "installed" in raw:
+        installed = parse_floors(_as_list(raw["installed"]))
+    elif risco is not None:
+        installed = tuple(floor for floor, _ in risco.floors)
+    else:
+        installed = zone
     outside = set(installed) - set(zone)
     if outside:
         raise ConfigError(msg("ערוץ {bus}: הקומות {floors} מחוץ לטווח שלו", bus=raw["id"], floors=sorted(outside)))
+    if risco is not None:
+        unmapped = sorted(set(installed) - {floor for floor, _ in risco.floors})
+        if unmapped:
+            raise ConfigError(msg("ערוץ {bus}: לקומות {floors} אין אזורים של RISCO", bus=raw["id"], floors=unmapped))
+    port = str(raw.get("port", ""))
+    if risco is not None and not port:
+        port = risco.host
     return BusConfig(
         id=int(raw["id"]),
         name=str(raw.get("name", "ערוץ {bus}".format(bus=raw["id"]))),
-        port=str(raw.get("port", "")),
+        port=port,
         zone=zone,
         installed=installed,
+        risco=risco,
     )
 
 

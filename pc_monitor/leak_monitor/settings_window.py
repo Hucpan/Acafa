@@ -341,7 +341,10 @@ class SettingsWindow:
             port = ttk.Combobox(body, values=values, width=30, style="Settings.TCombobox", font=(FONT, 10))
             port.set(next((item for item in values if port_name(item) == current), current))
             zone = self._entry(body, join_floors(bus.get("zone", "")), width=10)
-            installed = self._entry(body, join_floors(bus.get("installed", bus.get("zone", ""))), width=18)
+            default = bus.get("zone", "")
+            if "risco" in bus:  # у панели RISCO опрашиваются этажи из её таблицы зон
+                default = sorted(int(floor) for floor in bus["risco"].get("floors", {}))
+            installed = self._entry(body, join_floors(bus.get("installed", default)), width=18)
             for column, widget in enumerate((name, port, zone, installed)):
                 widget.grid(row=index, column=self._col(column, columns), sticky=self.anchor, padx=6, pady=5)
             self._small_button(body, "בדיקה", lambda combo=port: self._test_port(port_name(combo.get()))).grid(

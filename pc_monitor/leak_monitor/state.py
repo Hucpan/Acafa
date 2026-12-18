@@ -142,7 +142,9 @@ class Building:
                     EventKind.FIRST_CONTACT,
                     state.floor,
                     None,
-                    msg("קומה {floor}: הבקר מחובר, גרסה {firmware}", floor=state.floor, firmware=reading.firmware),
+                    msg("קומה {floor}: הבקר מחובר, גרסה {firmware}", floor=state.floor, firmware=reading.firmware)
+                    if reading.firmware
+                    else msg("קומה {floor}: מחובר", floor=state.floor),  # RISCO: версии узла нет
                 )
             )
         if state.heartbeat is not None and _looks_like_reboot(state.heartbeat, reading.heartbeat):

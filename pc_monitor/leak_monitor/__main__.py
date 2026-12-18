@@ -19,7 +19,7 @@ from .event_log import EventLog
 from .gui import LeakMonitorApp
 from .notify import Notifier
 from .poller import BusPoller, Message
-from .secret_store import SecretStore
+from .secret_store import SecretStore, risco_code_key
 from .simulator import SimulatedBuilding, SimulatedTransport
 from .sound import AlarmSound
 from .state import Building
@@ -96,6 +96,15 @@ def make_transport_factory(bus: BusConfig, config: AppConfig, simulation: Simula
     return lambda: SerialTransport(bus.port, config.polling.baudrate)
 
 
+def make_poller(bus: BusConfig, config: AppConfig, simulation, secrets: SecretStore, messages):
+    """Шина RS-485 или (без симуляции) панель RISCO, которую только читаем."""
+    if bus.risco is not None and simulation is None:
+        from .risco import RiscoPoller
+
+        return RiscoPoller(bus, config.polling, lambda: secrets.get(risco_code_key(bus.id)), messages)
+    return BusPoller(bus, config.polling, make_transport_factory(bus, config, simulation), messages)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=f"{app_paths.APP_NAME}: мониторинг протечек по RS-485 / Modbus RTU")
     parser.add_argument("--config", type=Path, default=None, help="путь к config.toml")
@@ -128,13 +137,9 @@ def main(argv: list[str] | None = None) -> int:
         simulation = SimulatedBuilding(installed, config.simulation.sensor_mask)
 
     messages: queue.Queue[Message] = queue.Queue()
-    pollers = [
-        BusPoller(bus, config.polling, make_transport_factory(bus, config, simulation), messages)
-        for bus in config.buses
-        if bus.installed
-    ]
-    sound = AlarmSound(config.alarm)
     secrets = SecretStore(args.config.parent)
+    pollers = [make_poller(bus, config, simulation, secrets, messages) for bus in config.buses if bus.installed]
+    sound = AlarmSound(config.alarm)
     notifier = Notifier(config.notify, secrets.load)
 
     def shutdown() -> None:
